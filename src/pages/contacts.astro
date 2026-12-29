@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+const mapEmbed = 'https://maps.google.com/maps?q=51.551401%2C26.591908&z=16&output=embed';
+const mapsLink = 'https://maps.app.goo.gl/XNbKorDPYanedVit7';
+const directions = 'https://www.google.com/maps/dir/?api=1&destination=51.551401%2C26.591908';
+---
+<Base title="Contacts and production location" description="Contact Forest Ukraine for long-term wholesale pine bark supply. Export sales phone and email, production and collection location in Dubrovytsia, Rivne Oblast, Ukraine.">
+  <section class="wrap section contacts-intro">
+    <p class="eyebrow">EXPORT SALES & WHOLESALE PARTNERSHIPS</p>
+    <h1>Let’s discuss long-term supply.</h1>
+    <p class="lead">We export pine bark to Moldova and Slovakia and are looking for new wholesale customers for long-term cooperation. We welcome importers, distributors, garden centres and landscape suppliers across Europe.</p>
+    <div class="contact-grid">
+      <article class="contact-panel">
+        <h2>Export sales</h2>
+        <p>Viacheslav · sales contact</p>
+        <dl class="contact-details">
+          <dt>Phone</dt><dd><a href="tel:+380508169738">+380 (50) 816 97 38</a></dd>
+          <dt>Email</dt><dd><a href="mailto:sales@forest.kh.ua">sales@forest.kh.ua</a></dd>
+          <dt>Instagram</dt><dd><a href="https://www.instagram.com/forest.kh.ua/" target="_blank" rel="noopener noreferrer">@forest.kh.ua ↗</a></dd>
+        </dl>
+        <p>For a wholesale enquiry, share your country, required grades, estimated volume and preferred loading dates.</p>
+        <div class="actions"><a class="primary" href="mailto:sales@forest.kh.ua?subject=Wholesale%20pine%20bark%20inquiry">Email export sales</a><a class="secondary" href="/calculator/">Calculate a load</a></div>
+      </article>
+      <article class="contact-panel location-panel" id="production-location">
+        <h2>Production &amp; collection</h2>
+        <address>
+          <strong>88 Yuriia Kolesnyka Street</strong><br />
+          Dubrovytsia, Rivne Oblast, 34100, Ukraine<br />
+          <span lang="uk">вул. Юрія Колесника, 88 (колишня вул. Гагаріна), м. Дубровиця</span>
+        </address>
+        <div class="map-frame"><iframe title="Forest Ukraine production and loading location in Dubrovytsia" src={mapEmbed} width="600" height="380" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+        <p class="map-coordinate">GPS: 51.551401, 26.591908</p>
+        <div class="actions"><a class="secondary" href={mapsLink} target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a><a class="textlink" href={directions} target="_blank" rel="noopener noreferrer">Get directions ↗</a></div>
+        <p class="access-note">Please confirm your loading slot and truck access with our sales team before travelling. <a class="inline-link" href="/production/#warehouse-pickup">See collection details</a>.</p>
+      </article>
+    </div>
+    <p class="related-note">Choose from the <a class="inline-link" href="/catalog/">five pine bark grades</a> and review our <a class="inline-link" href="/#supply">supply and collection terms</a> before contacting us.</p>
+  </section>
+</Base>
+<style>
+  .contacts-intro h1 { max-width: 850px; }
+  .contact-grid { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr); gap:clamp(15px,3vw,32px); align-items:start; }
+  .contact-panel { min-width:0; border:1px solid var(--line); border-radius:5px; padding:clamp(16px,3vw,28px); background:white; }
+  .contact-panel h2 { font-size:clamp(1.55rem,3vw,2.3rem); letter-spacing:-.035em; }
+  .contact-details { margin-block:24px; }
+  .contact-details dt { color:var(--muted); font-size:.85rem; font-weight:700; margin-top:16px; }
+  .contact-details dd { margin:2px 0 0; font-weight:750; font-size:clamp(1rem,2vw,1.2rem); overflow-wrap:anywhere; }
+  .contact-details a { color:var(--green); text-decoration:underline; text-underline-offset:3px; }
+  address { font-style:normal; line-height:1.55; margin-bottom:16px; }
+  address span { color:var(--muted); font-size:.875rem; display:inline-block; margin-top:6px; }
+  .map-frame { overflow:hidden; border:1px solid var(--line); border-radius:4px; background:var(--soft); }
+  .map-frame iframe { display:block; width:100%; height:clamp(280px,40vw,380px); border:0; }
+  .map-coordinate,.access-note { font-size:.875rem; color:var(--muted); margin:12px 0; }
+  #production-location { scroll-margin-top:20px; }
+  @media(max-width:720px){ .contact-grid{grid-template-columns:minmax(0,1fr);} .contact-panel .actions {align-items:flex-start;} .contact-panel .primary,.contact-panel .secondary{width:100%;min-height:48px;} }
+</style>

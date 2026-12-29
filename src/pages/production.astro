@@ -30,7 +30,7 @@ const reels = [
   </div></section>
   <section class="wrap section split" id="warehouse-pickup">
     <figure class="production-truck"><img src="/img/works.jpg" width="640" height="853" alt="Open truck loaded with bags of Forest Ukraine pine bark" loading="lazy" /><figcaption>Forest Ukraine · truck loaded with bagged bark</figcaption></figure>
-    <div><p class="eyebrow">WAREHOUSE PICKUP</p><h2>Agree the mix and loading date.</h2><p>We already supply customers in Romania and Slovakia. You arrange the truck. We confirm availability and agree the loading date and contract terms before collection.</p><p>Warehouse prices exclude transport. <a class="inline-link" href="/catalog/">Compare pine bark grades and per-bag prices</a> before arranging your truck.</p><a class="primary" href="/calculator/#load-builder">Calculate a load</a></div>
+    <div><p class="eyebrow">WAREHOUSE PICKUP</p><h2>Agree the mix and loading date.</h2><p>We already export pine bark to Moldova and Slovakia and welcome new wholesale partners for long-term supply. You arrange the truck; we confirm availability and agree the loading date and contract terms before collection.</p><p>Warehouse prices exclude transport. <a class="inline-link" href="/catalog/">Compare pine bark grades and per-bag prices</a> before arranging your truck.</p><div class="actions"><a class="primary" href="/calculator/#load-builder">Calculate a load</a><a class="secondary" href="/contacts/#production-location">Production location</a></div></div>
   </section>
   <section class="band instagram-reels" aria-labelledby="reels-heading">
     <div class="wrap">
@@ -101,8 +101,10 @@ const reels = [
   @media (max-width: 880px) { .reel-card { flex-basis: calc((100% - 18px) / 2); } }
   @media (max-width: 560px) {
     .reels-heading { align-items: flex-start; flex-direction: column; }
-    .reel-card { flex-basis: 82%; }
     .reels-track { gap: 12px; }
+    /* Each phone slide occupies the viewport; the card itself is centered. */
+    .reel-card { flex: 0 0 100%; scroll-snap-align: center; }
+    .reel-card a { width: min(100%, 340px); margin-inline: auto; }
   }
   @media (prefers-reduced-motion: reduce) { .reel-card a { transition: none; } }
 </style>
@@ -116,9 +118,22 @@ const reels = [
   if (track && toolbar && prev && next && position) {
     const cards = Array.from(track.querySelectorAll<HTMLElement>('.reel-card'));
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mobile = window.matchMedia('(max-width: 560px)');
+    const viewportCenter = () => track.getBoundingClientRect().left + track.clientWidth / 2;
+    const cardCenter = (card: HTMLElement) => {const rect=card.getBoundingClientRect();return rect.left+rect.width/2;};
+    const activeIndex = () => cards.reduce((best, card, index) => Math.abs(cardCenter(card)-viewportCenter()) < Math.abs(cardCenter(cards[best])-viewportCenter()) ? index : best, 0);
     const sync = () => {
       const max = track.scrollWidth - track.clientWidth;
       const left = track.scrollLeft;
+      if (mobile.matches) {
+        const index = activeIndex();
+        const label = `${index + 1} / ${cards.length}`;
+        if (position.textContent !== label) position.textContent = label;
+        prev.disabled = index === 0;
+        next.disabled = index === cards.length - 1;
+        toolbar.hidden = max <= 2;
+        return;
+      }
       const first = cards.findIndex(card => card.offsetLeft - cards[0].offsetLeft + card.offsetWidth > left + 8);
       const visible = cards.filter(card => {
         const start = card.offsetLeft - cards[0].offsetLeft;
@@ -133,6 +148,12 @@ const reels = [
       toolbar.hidden = max <= 2;
     };
     const move = (direction: number) => {
+      if (mobile.matches) {
+        const nextIndex = Math.min(cards.length - 1, Math.max(0, activeIndex() + direction));
+        const left = track.scrollLeft + cardCenter(cards[nextIndex]) - viewportCenter();
+        track.scrollTo({left, behavior: reduced.matches ? 'instant' : 'smooth'});
+        return;
+      }
       const stride = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth;
       track.scrollBy({ left: direction * stride, behavior: reduced.matches ? 'instant' : 'smooth' });
     };
