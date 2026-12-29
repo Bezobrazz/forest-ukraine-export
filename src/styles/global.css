@@ -8,3 +8,14 @@ body{margin:0;background:var(--paper);color:var(--ink)} a{color:inherit} a:hover
 .production-truck img{aspect-ratio:1.22;object-position:50% 25%}.process-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:24px}.process-grid article{border-top:1px solid #a8b7a9;padding:16px 4px 0}.process-grid h3{font-size:1.3rem;font-weight:780;margin-bottom:8px}.photo-note{border:1px dashed #a8b7a9;border-radius:3px;padding:12px;color:var(--muted);font-size:.93rem;margin:16px 0 0}.production-intro h1{font-size:clamp(2.65rem,5.5vw,4.75rem)}@media(max-width:720px){.process-grid{grid-template-columns:1fr;gap:18px}.head nav{gap:9px;flex-wrap:wrap;font-size:.95rem}.production-truck img{aspect-ratio:1.22}}
 
 .dispatch-feature figure{width:min(100%,285px);justify-self:center}.dispatch-feature .dispatch-cover{width:100%;height:auto;aspect-ratio:auto;border-radius:3px}.dispatch-note{font-size:.875rem;color:var(--muted);margin-top:8px}
+
+/* Contextual navigation and related grades */
+.inline-link{color:var(--green);font-weight:650;text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
+.inline-link:hover{text-decoration-thickness:2px}.related-note{margin-top:20px;color:var(--muted)}
+.breadcrumbs{gap:8px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.related-grades{margin-top:clamp(36px,6vw,70px);border-top:1px solid var(--line);padding-top:32px}.related-grades h2{font-size:clamp(1.8rem,3.5vw,2.8rem)}
+.related-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;margin:20px 0;padding:0}
+.related-grid a{display:flex;flex-direction:column;gap:6px;min-height:100%;padding:16px;border:1px solid var(--line);background:white;border-radius:4px;text-decoration:none}.related-grid a:hover{border-color:var(--green)}.related-grid a>span:not(.textlink){color:var(--muted);font-size:.92rem}.related-grid .textlink{font-size:.875rem;margin-top:6px}
+.calc-grade-info{min-width:0}.grade-spec-link{display:inline-block;font-size:.85rem;margin-top:4px}.calc-grade-info label{display:block}
+#load-builder,#sorting-and-packing,#warehouse-pickup,#supply{scroll-margin-top:20px}
+@media(max-width:720px){.related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.related-grid a{padding:12px}.grade-spec-link{font-size:.8rem}}
