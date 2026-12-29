@@ -1,55 +1,69 @@
 ---
 import Base from '../layouts/Base.astro';
-import {products,unit} from '../lib/catalog';
+import {products} from '../lib/catalog';
 ---
 <Base title="Mixed truckload calculator" description="Calculate your export warehouse price by mixing 50-litre bags across five pine bark grades. Transport excluded.">
 <section class="wrap section">
 <p class="eyebrow">MIXED TRUCKLOAD · PRICE ESTIMATE</p><h1>Build your load.</h1><p class="lead">Enter bag quantities by grade. Compare sizes and photos in the <a class="inline-link" href="/catalog/">pine bark catalogue</a>. A 92–100 m³ truck takes about 2,000 bags; one grade can account for up to 60% of the bags.</p>
 <div class="calcgrid" id="load-builder">
-<div><div class="list" aria-label="Pine bark quantities">{products.map(p=><div class="calcrow" data-row data-id={p.id} data-cents={p.cents}><div class="calc-grade-info"><label for={p.id}><strong>{p.name}</strong><span>{p.size} · {unit(p.cents)} / bag</span></label><a class="inline-link grade-spec-link" href={'/catalog/'+p.id+'/'} aria-label={'View '+p.name+' specifications'}>View grade →</a></div><input id={p.id} type="number" min="0" max="99999" step="1" inputmode="numeric" value="0" aria-label={p.name+' bags'}/><output class="line" for={p.id}>€0.00</output></div>)}</div><button type="button" class="textlink" id="example">Try a 2,000-bag example</button></div>
-<aside class="totals"><label for="currency">Display currency</label><select id="currency"><option value="EUR">EUR · Euro</option><option value="PLN">PLN · Polish złoty</option><option value="RON">RON · Romanian leu</option></select><p id="rate">Base currency: EUR.</p><div aria-live="polite"><p class="eyebrow">WAREHOUSE TOTAL</p><output id="total">€0.00</output><p id="bag-count">0 bags · transport excluded</p><p id="mix" class="warning" hidden></p></div><button type="button" id="open-inquiry" class="primary" disabled>Discuss supply</button></aside>
+<div><div class="list" aria-label="Pine bark quantities">{products.map(p=><div class="calcrow" data-row data-id={p.id}><div class="calc-grade-info"><label for={p.id}><strong>{p.name}</strong><span>{p.size} · <span data-price-grade={p.id}>—</span> / bag</span></label><a class="inline-link grade-spec-link" href={'/catalog/'+p.id+'/'} aria-label={'View '+p.name+' specifications'}>View grade →</a></div><input id={p.id} type="number" min="0" max="99999" step="1" inputmode="numeric" value="0" aria-label={p.name+' bags'}/><output class="line" for={p.id}>—</output></div>)}</div><button type="button" class="textlink" id="example">Try a 2,000-bag example</button></div>
+<aside class="totals"><p><strong>Currency: EUR · Euro</strong></p><p id="rate">Export warehouse prices in EUR. Local currency conversion is not enabled.</p><div aria-live="polite"><p class="eyebrow">WAREHOUSE TOTAL</p><output id="total">—</output><p id="price-warning" class="warning" hidden></p><p id="bag-count">0 bags · transport excluded</p><p id="mix" class="warning" hidden></p></div><button type="button" id="open-inquiry" class="primary" disabled>Discuss supply</button></aside>
 </div>
 <p class="related-note">This estimate covers the warehouse price only. See <a class="inline-link" href="/production/#warehouse-pickup">loading and collection details</a> and <a class="inline-link" href="/#supply">supply terms</a> before arranging your own freight.</p>
 <section id="inquiry" class="inquiry" hidden><h2>Discuss supply</h2><p>This preview does not send email or reserve a loading date. You can test the form with sample information.</p>
-<form id="inquiry-form"><div class="fields"><label>Company<input name="company" autocomplete="organization" required /></label><label>Contact name<input name="name" autocomplete="name" required /></label><label>Work email<input name="email" type="email" autocomplete="email" required /></label><label>Country<input name="country" autocomplete="country-name" required /></label></div><button class="primary" type="submit">Preview inquiry</button></form><div id="receipt" hidden aria-live="polite"></div></section>
+<form id="inquiry-form"><div class="fields"><label>Company<input name="company" autocomplete="organization" required /></label><label>Contact name<input name="name" autocomplete="name" required /></label><label>Work email<input name="email" type="email" autocomplete="email" required /></label><label>Country<input name="country" autocomplete="country-name" required /></label></div><button class="primary" id="preview-inquiry" type="submit" disabled>Preview inquiry</button></form><div id="receipt" hidden aria-live="polite"></div></section>
 </section></Base>
 <script>
 import {quote} from '../lib/quote';
+import {unit} from '../lib/catalog';
+import {subscribePrices, type PriceState, type GradeId} from '../lib/live-prices';
 const rows=[...document.querySelectorAll<HTMLElement>('[data-row]')];
-const currency=document.querySelector<HTMLSelectElement>('#currency')!;
-const rates={EUR:1,PLN:4.3,RON:5} as const;
 const byId=(id:string)=>document.getElementById(id)!;
 const getInput=(r:HTMLElement)=>r.querySelector<HTMLInputElement>('input')!;
+let priceState:PriceState={kind:'loading'};
 const selected=new URLSearchParams(location.search).get('grade');
-if(selected) rows.find(r=>r.dataset.id===selected)?.querySelector('input')?.focus({preventScroll:true});
-const data=()=>rows.map(r=>({id:r.dataset.id!,bags:Math.max(0,Math.min(99999,Math.floor(Number(getInput(r).value)||0))),cents:Number(r.dataset.cents)}));
-const money=(cents:number,code:string)=>new Intl.NumberFormat('en-IE',{style:'currency',currency:code}).format(cents/100*rates[code as keyof typeof rates]);
+if(selected) {
+ const row=rows.find(r=>r.dataset.id===selected);
+ if(row) { row.classList.add('selected-grade'); row.querySelector('input')?.focus({preventScroll:true}); }
+}
+const data=()=>rows.map(r=>({id:r.dataset.id!,bags:Math.max(0,Math.min(99999,Math.floor(Number(getInput(r).value)||0))),cents:priceState.kind==='ready' ? priceState.snapshot.prices[r.dataset.id as GradeId] : null}));
+function calculate(){
+ const d=data();
+ const available=priceState.kind==='ready' && d.every(r=>!r.bags || r.cents!==null);
+ const q=quote(d.map(r=>({...r,cents:r.cents??0})));
+ return {d,q,available};
+}
 function render(){
- const d=data(), q=quote(d), code=currency.value;
- byId('rate').textContent=code==='EUR'?'Base currency: EUR.':'Demo conversion: 1 EUR = '+rates[code as keyof typeof rates]+' '+code+'. Live official rate not connected.';
- rows.forEach((r,i)=>{r.querySelector('output')!.textContent=money(d[i].bags*d[i].cents,code);r.classList.toggle('over',q.over.includes(d[i].id));});
- byId('total').textContent=money(q.cents,code);
+ const {d,q,available}=calculate();
+ rows.forEach((r,i)=>{const line=d[i];r.querySelector('output')!.textContent=line.cents===null?'—':unit(line.bags*line.cents);r.classList.toggle('over',q.over.includes(line.id));});
+ byId('total').textContent=available?unit(q.cents):'—';
  byId('bag-count').textContent=q.bags.toLocaleString('en-IE')+' bags · transport excluded';
+ byId('price-warning').hidden=available;
+ byId('price-warning').textContent=priceState.kind==='loading'?'Loading current export prices…':'A current price is unavailable for the selected load. Please retry before requesting supply.';
  byId('mix').hidden=!q.over.length;
  byId('mix').textContent=q.over.length?'One grade exceeds 60% of the bags. Add other grades or reduce that grade before arranging pickup.':'';
- (byId('open-inquiry') as HTMLButtonElement).disabled=!q.bags;
+ (byId('open-inquiry') as HTMLButtonElement).disabled=!available||!q.bags;
+ (byId('preview-inquiry') as HTMLButtonElement).disabled=!available||!q.bags;
  byId('receipt').hidden=true;
 }
 rows.forEach(r=>{const i=getInput(r);i.addEventListener('input',render);i.addEventListener('change',()=>{i.value=String(data().find(x=>x.id===r.dataset.id)!.bags);render();});});
-currency.addEventListener('change',render);
 byId('example').addEventListener('click',()=>{rows.forEach((r,i)=>getInput(r).value=String([0,0,0,1200,800][i]));render();});
-byId('open-inquiry').addEventListener('click',()=>{byId('inquiry').hidden=false;byId('inquiry').scrollIntoView({block:'start'});byId('inquiry-form').querySelector('input')?.focus({preventScroll:true});});
+byId('open-inquiry').addEventListener('click',()=>{if(!calculate().available)return;byId('inquiry').hidden=false;byId('inquiry').scrollIntoView({block:'start'});byId('inquiry-form').querySelector('input')?.focus({preventScroll:true});});
 byId('inquiry-form').addEventListener('submit',e=>{
  e.preventDefault();
- const d=data(), q=quote(d);
- if(!q.bags){byId('open-inquiry').focus();return;}
+ const {d,q,available}=calculate();
+ if(!available||!q.bags)return;
  const receipt=byId('receipt');
  const f=new FormData(e.currentTarget as HTMLFormElement);
  receipt.replaceChildren();
- const lines=['Draft only · nothing sent',String(f.get('company'))+' · '+String(f.get('name'))+' · '+String(f.get('email')),String(f.get('country')),...d.filter(x=>x.bags).map(x=>rows.find(r=>r.dataset.id===x.id)!.querySelector('strong')!.textContent+' × '+x.bags+' · '+money(x.bags*x.cents,'EUR')),q.bags+' bags · '+money(q.cents,'EUR')+' · transport excluded',...(q.over.length?['Mix exceeds the 60% limit; revise before confirming pickup.']:[])];
+ const lines=['Draft only · nothing sent',String(f.get('company'))+' · '+String(f.get('name'))+' · '+String(f.get('email')),String(f.get('country')),...d.filter(x=>x.bags).map(x=>rows.find(r=>r.dataset.id===x.id)!.querySelector('strong')!.textContent+' × '+x.bags+' · '+unit(x.bags*x.cents!)),q.bags+' bags · '+unit(q.cents)+' · transport excluded',...(q.over.length?['Mix exceeds the 60% limit; revise before confirming pickup.']:[])];
  for(const line of lines){const p=document.createElement('p');p.textContent=line;receipt.append(p);}
  receipt.hidden=false;
 });
-render();
+subscribePrices(state=>{priceState=state;render();});
 </script>
-
+<style>
+ .selected-grade { background: var(--soft); }
+ .calc-grade-info label span [data-price-grade] { display: inline; }
+ .calcrow .line { overflow-wrap: anywhere; }
+</style>

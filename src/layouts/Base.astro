@@ -8,8 +8,36 @@ const {title, description}=Astro.props;
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap head"><a class="brand" href="/"><img src="/mark.svg" alt="" width="36" height="36" /><span>FOREST <small>UKRAINE</small></span></a><nav aria-label="Main navigation"><a href="/catalog/">Catalogue</a><a href="/calculator/">Calculator</a><a href="/production/">Production</a><a href="/#supply">Supply</a></nav><span class="lang" aria-label="Language: English">EN</span></header>
-<div class="draft"><div class="wrap">PRIVATE DRAFT <span>Demo prices and exchange rates. No requests are sent.</span></div></div>
+<div class="draft"><div class="wrap">PRIVATE DRAFT <span>No inquiries are sent yet.</span><p class="price-update" role="status" data-price-status>Checking current export prices…</p><button type="button" class="textlink" data-retry-prices hidden>Retry price update</button><noscript><p class="price-update">Enable JavaScript to see the current export prices.</p></noscript></div></div>
 <main id="main"><slot /></main>
 <footer><div class="wrap footer"><div><a class="brand" href="/"><img src="/mark.svg" alt="" width="36" height="36" />FOREST UKRAINE</a><p>Pine bark producer · Dubrovytsia, Rivne Oblast, Ukraine</p></div><div><a href="/catalog/">Explore grades</a><a href="/calculator/">Calculate a load</a><a href="/production/">Production and loading</a><a href="/#supply">Supply and collection</a></div><div><p>Export wholesale</p><p>Supply to Romania and Slovakia</p></div></div></footer>
+<style>
+  .price-update { margin: 4px 0 0; color: var(--muted); font-weight: 550; }
+  .price-update[data-error="true"] { color: #783d12; }
+  [data-retry-prices] { min-height: 44px; font-size: .875rem; }
+</style>
+<script>
+  import { subscribePrices, refreshPrices, startDailyRefresh, formatPriceUpdate } from '../lib/live-prices';
+  import { unit } from '../lib/catalog';
+  const status = document.querySelector<HTMLElement>('[data-price-status]');
+  const retry = document.querySelector<HTMLButtonElement>('[data-retry-prices]');
+  subscribePrices(state => {
+    for (const el of document.querySelectorAll<HTMLElement>('[data-price-grade]')) {
+      const cents = state.kind === 'ready' ? state.snapshot.prices[el.dataset.priceGrade as keyof typeof state.snapshot.prices] : null;
+      el.textContent = typeof cents === 'number' ? unit(cents) : state.kind === 'loading' ? '—' : 'Unavailable';
+    }
+    if (status) {
+      status.dataset.error = String(state.kind === 'error');
+      status.textContent = state.kind === 'ready'
+        ? 'Export prices updated: ' + formatPriceUpdate(state.snapshot.updatedAt) + (Object.values(state.snapshot.prices).some(p => p === null) ? ' · Some grades unavailable' : '')
+        : state.kind === 'error'
+          ? 'Current export prices unavailable. ' + (state.lastUpdated ? 'Last successful update: ' + formatPriceUpdate(state.lastUpdated) : 'No successful update yet.')
+          : 'Checking current export prices…';
+    }
+    if (retry) retry.hidden = state.kind !== 'error';
+  });
+  retry?.addEventListener('click', () => { void refreshPrices(); });
+  startDailyRefresh();
+</script>
 </body></html>
 
