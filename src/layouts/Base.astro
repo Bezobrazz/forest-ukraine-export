@@ -27,14 +27,14 @@ const {title, description}=Astro.props;
       el.textContent = typeof cents === 'number' ? unit(cents) : state.kind === 'loading' ? '—' : 'Unavailable';
     }
     if (status) {
-      status.dataset.error = String(state.kind === 'error');
+      status.dataset.error = String(state.kind === 'error' || (state.kind === 'ready' && state.snapshot.stale && !state.refreshing));
       status.textContent = state.kind === 'ready'
-        ? 'Export prices updated: ' + formatPriceUpdate(state.snapshot.updatedAt) + (Object.values(state.snapshot.prices).some(p => p === null) ? ' · Some grades unavailable' : '')
+        ? (state.refreshing ? 'Checking ERP · Last saved export prices: ' : state.snapshot.stale ? 'ERP temporarily unavailable · Last saved export prices: ' : 'Export prices updated: ') + formatPriceUpdate(state.snapshot.updatedAt)
         : state.kind === 'error'
           ? 'Current export prices unavailable. ' + (state.lastUpdated ? 'Last successful update: ' + formatPriceUpdate(state.lastUpdated) : 'No successful update yet.')
           : 'Checking current export prices…';
     }
-    if (retry) retry.hidden = state.kind !== 'error';
+    if (retry) retry.hidden = !(state.kind === 'error' || (state.kind === 'ready' && state.snapshot.stale && !state.refreshing));
   });
   retry?.addEventListener('click', () => { void refreshPrices(); });
   startDailyRefresh();

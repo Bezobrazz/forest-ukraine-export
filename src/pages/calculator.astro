@@ -16,7 +16,7 @@ import {products} from '../lib/catalog';
 <script>
 import {quote} from '../lib/quote';
 import {unit} from '../lib/catalog';
-import {subscribePrices, type PriceState, type GradeId} from '../lib/live-prices';
+import {subscribePrices, formatPriceUpdate, type PriceState, type GradeId} from '../lib/live-prices';
 const rows=[...document.querySelectorAll<HTMLElement>('[data-row]')];
 const byId=(id:string)=>document.getElementById(id)!;
 const getInput=(r:HTMLElement)=>r.querySelector<HTMLInputElement>('input')!;
@@ -38,8 +38,11 @@ function render(){
  rows.forEach((r,i)=>{const line=d[i];r.querySelector('output')!.textContent=line.cents===null?'—':unit(line.bags*line.cents);r.classList.toggle('over',q.over.includes(line.id));});
  byId('total').textContent=available?unit(q.cents):'—';
  byId('bag-count').textContent=q.bags.toLocaleString('en-IE')+' bags · transport excluded';
- byId('price-warning').hidden=available;
- byId('price-warning').textContent=priceState.kind==='loading'?'Loading current export prices…':'A current price is unavailable for the selected load. Please retry before requesting supply.';
+ const stale=priceState.kind==='ready'&&priceState.snapshot.stale;
+ byId('price-warning').hidden=available&&!stale;
+ byId('price-warning').textContent=priceState.kind==='ready'&&priceState.snapshot.stale
+  ? (priceState.refreshing?'Checking for new prices. ':'ERP temporarily unavailable. ')+'Estimate uses saved prices from '+formatPriceUpdate(priceState.snapshot.updatedAt)+'. Final prices are subject to confirmation.'
+  : priceState.kind==='loading'?'Loading current export prices…':'A price is unavailable for the selected load. Please retry before requesting supply.';
  byId('mix').hidden=!q.over.length;
  byId('mix').textContent=q.over.length?'One grade exceeds 60% of the bags. Add other grades or reduce that grade before arranging pickup.':'';
  (byId('open-inquiry') as HTMLButtonElement).disabled=!available||!q.bags;
@@ -56,7 +59,7 @@ byId('inquiry-form').addEventListener('submit',e=>{
  const receipt=byId('receipt');
  const f=new FormData(e.currentTarget as HTMLFormElement);
  receipt.replaceChildren();
- const lines=['Draft only · nothing sent',String(f.get('company'))+' · '+String(f.get('name'))+' · '+String(f.get('email')),String(f.get('country')),...d.filter(x=>x.bags).map(x=>rows.find(r=>r.dataset.id===x.id)!.querySelector('strong')!.textContent+' × '+x.bags+' · '+unit(x.bags*x.cents!)),q.bags+' bags · '+unit(q.cents)+' · transport excluded',...(q.over.length?['Mix exceeds the 60% limit; revise before confirming pickup.']:[])];
+ const lines=['Draft only · nothing sent',...(priceState.kind==='ready'?['Prices dated '+formatPriceUpdate(priceState.snapshot.updatedAt)+(priceState.snapshot.stale?' · saved prices, subject to confirmation':'')]:[]),String(f.get('company'))+' · '+String(f.get('name'))+' · '+String(f.get('email')),String(f.get('country')),...d.filter(x=>x.bags).map(x=>rows.find(r=>r.dataset.id===x.id)!.querySelector('strong')!.textContent+' × '+x.bags+' · '+unit(x.bags*x.cents!)),q.bags+' bags · '+unit(q.cents)+' · transport excluded',...(q.over.length?['Mix exceeds the 60% limit; revise before confirming pickup.']:[])];
  for(const line of lines){const p=document.createElement('p');p.textContent=line;receipt.append(p);}
  receipt.hidden=false;
 });
