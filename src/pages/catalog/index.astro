@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import {products,unit} from '../../lib/catalog';
+import { galleries } from '../../lib/grade-gallery';
+---
+<Base title="Pine bark grades" description="Compare all five Forest Ukraine pine bark grades, from 3–5 mm screenings to 70–150 mm coarse bark, supplied in 50-litre bags.">
+<section class="wrap section"><p class="eyebrow">EXPORT CATALOGUE</p><h1>Five pine bark grades.</h1><p class="lead">All grades are supplied in 50-litre bags. Prices shown here are demonstration values per bag, excluding transport.</p><div class="cards">{products.map(p=><article><a class="catalog-photo" href={'/catalog/'+p.id+'/#grade-photos'}><img src={galleries[p.id].photos[0].src} alt={galleries[p.id].photos[0].label} width="360" height="240" loading="lazy" decoding="async" />{galleries[p.id].reference && <span>Reference photo</span>}</a><a href={'/catalog/'+p.id+'/'}><p class="eyebrow">{p.size}</p><h2>{p.name}</h2></a><p>{p.description}</p><p><strong>{unit(p.cents)}</strong> / bag · demo</p><a class="textlink" href={'/catalog/'+p.id+'/'}>View specifications</a></article>)}</div><a class="primary" href="/calculator/">Calculate a mixed load</a></section>
+</Base>
+
+
+<style>
+  .catalog-photo { display: block; position: relative; margin-bottom: 14px; }
+  .catalog-photo img { width: 100%; height:auto; aspect-ratio: 1.5; object-fit: cover; border-radius: 3px; }
+  .catalog-photo span { position: absolute; bottom: 5px; left: 5px; background: var(--paper); border-radius: 3px; color: var(--ink); padding: 1px 5px; font-size: .8rem; }
+</style>

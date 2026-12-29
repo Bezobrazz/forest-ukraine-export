@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import GradeGallery from '../../components/GradeGallery.astro';
+import { galleries } from '../../lib/grade-gallery';
+import { products, unit } from '../../lib/catalog';
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { grade: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const title = p.name + ' pine bark · ' + p.size;
+const description = p.description + ' Standard export bag: 50 litres. Collection from Dubrovytsia, Rivne Oblast, Ukraine.';
+const calculator = '/calculator/?grade=' + p.id;
+const gallery = galleries[p.id];
+---
+<Base title={title} description={description}>
+  <section class="wrap section">
+    <a class="textlink" href="/catalog/">All pine bark grades</a>
+    <div class="split detail">
+      <div>
+        <p class="eyebrow">SORTED PINE BARK</p>
+        <h1>{p.name}</h1>
+        <p class="lead">{p.description}</p>
+        <dl>
+          <dt>Grade size</dt>
+          <dd>{p.size} ({p.cm})</dd>
+          <dt>Standard packaging</dt>
+          <dd>50 L bag</dd>
+          <dt>Warehouse price</dt>
+          <dd>{unit(p.cents)} per bag · demo</dd>
+          <dt>Collection</dt>
+          <dd>Dubrovytsia, Rivne Oblast, Ukraine · transport excluded</dd>
+        </dl>
+        <a class="primary" href={calculator}>Calculate a load</a>
+      </div>
+      <GradeGallery {...gallery} />
+    </div>
+  </section>
+</Base>
+

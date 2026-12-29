@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import {products,unit} from '../lib/catalog';
+---
+<Base title="Wholesale pine bark from Ukraine" description="Five grades of Ukrainian pine bark in 50-litre bags. Compare export grades, calculate a mixed truckload and discuss collection from Dubrovytsia, Rivne Oblast, Ukraine.">
+<section class="wrap hero"><div><p class="eyebrow">PINE BARK PRODUCER · EXPORT WHOLESALE</p><h1>Wholesale pine bark, direct from Ukraine.</h1><p class="lead">Five grades in 50-litre bags. See the warehouse price and build a mixed truckload before discussing collection.</p><div class="actions"><a class="primary" href="/calculator/">Calculate a load</a><a class="secondary" href="/catalog/">Explore grades</a></div></div><figure class="production-truck"><img src="/img/works.jpg" width="640" height="853" alt="Open truck loaded with bags of Forest Ukraine pine bark" fetchpriority="high" /><figcaption>Forest Ukraine · truck loaded with bagged bark</figcaption></figure></section>
+<div class="metrics"><div class="wrap metric-grid"><div><strong>5</strong><span>Pine bark grades</span></div><div><strong>50 L</strong><span>Standard bag</span></div><div><strong>≈ 2,000</strong><span>Bags per 92–100 m³ truck</span></div><div><strong>60%</strong><span>Maximum one grade per load</span></div></div></div>
+<section class="wrap section"><p class="eyebrow">PRODUCT RANGE</p><h2>Find the grade you need.</h2><div class="list">{products.map(p=><a class="grade-row" href={'/catalog/'+p.id+'/'}><strong>{p.name}</strong><span>{p.size}</span><span>{unit(p.cents)} <small>/ bag · demo</small></span></a>)}</div></section>
+<section class="band" id="supply"><div class="wrap split"><div><p class="eyebrow">SUPPLY & COLLECTION</p><h2>Plan your pickup.</h2><p>We produce and load in Dubrovytsia, Rivne Oblast, Ukraine and already supply customers in Romania and Slovakia. The buyer arranges the truck; freight is not included in the warehouse price.</p><a class="textlink" href="/production/">See how we work</a></div><ol><li>Build a load with more than one grade.</li><li>Send the calculated mix to discuss availability and a loading date.</li><li>Agree terms and review the contract before shipment.</li></ol></div></section>
+</Base>
+

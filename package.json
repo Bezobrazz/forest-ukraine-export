@@ -1,0 +1,1 @@
+{"name":"forest-ukraine-export","private":true,"type":"module","scripts":{"build":"astro build"},"dependencies":{"@tailwindcss/postcss":"^4.3.5","astro":"^6.0.0","tailwindcss":"^4.0.0","typescript":"^5.9.0"}}
