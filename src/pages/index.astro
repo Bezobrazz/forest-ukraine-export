@@ -3,9 +3,46 @@ import Base from '../layouts/Base.astro';
 import {products} from '../lib/catalog';
 ---
 <Base title="Wholesale pine bark from Ukraine" description="Five grades of Ukrainian pine bark in 50-litre bags. Compare export grades, calculate a mixed truckload and discuss collection from Dubrovytsia, Rivne Oblast, Ukraine.">
-<section class="wrap hero"><div><p class="eyebrow">PINE BARK PRODUCER · EXPORT WHOLESALE</p><h1>Wholesale pine bark, direct from Ukraine.</h1><p class="lead">Five <a class="inline-link" href="/catalog/">pine bark grades</a> in 50-litre bags. See the warehouse price and build a mixed truckload before discussing collection.</p><div class="actions"><a class="primary" href="/calculator/">Calculate a load</a><a class="secondary" href="/catalog/">Explore grades</a></div></div><figure class="production-truck"><img src="/img/works.jpg" width="640" height="853" alt="Open truck loaded with bags of Forest Ukraine pine bark" fetchpriority="high" /><figcaption>Forest Ukraine · truck loaded with bagged bark</figcaption></figure></section>
+<section class="wrap hero"><div><p class="eyebrow">PINE BARK PRODUCER · EXPORT WHOLESALE</p><h1>Wholesale pine bark, direct from Ukraine.</h1><p class="lead">Five <a class="inline-link" href="/catalog/">pine bark grades</a> in 50-litre bags. See the warehouse price and build a mixed truckload before discussing collection.</p><div class="actions"><a class="primary" href="/calculator/">Calculate a load</a><a class="secondary" href="/catalog/">Explore grades</a></div></div><figure class="hero-collage">
+  <div class="collage-grid">
+    <div class="collage-tile collage-feature">
+      <img src="/img/archive/truck-loading.webp" width="1150" height="863" alt="Inside a blue freight trailer during loading with stacked pine bark bags" fetchpriority="high" decoding="async"/>
+      <span>Truck loading</span>
+    </div>
+    <div class="collage-tile collage-warehouse">
+      <img src="/img/archive/warehouse-stacks.webp" width="900" height="675" alt="Forest Ukraine warehouse with rows of bagged pine bark stacked for dispatch" decoding="async"/>
+      <span>Warehouse</span>
+    </div>
+    <div class="collage-tile collage-truck">
+      <img src="/img/works.jpg" width="640" height="853" alt="Open truck loaded with bags of Forest Ukraine pine bark" decoding="async"/>
+      <span>Truckload</span>
+    </div>
+    <div class="collage-tile collage-bags">
+      <img src="/img/archive/stacked-bags.webp" width="675" height="900" alt="Stacked sealed bags of Forest Ukraine pine bark" decoding="async"/>
+      <span>Bagged bark</span>
+    </div>
+  </div>
+  <figcaption>From the Forest Ukraine photo archive · warehouse, bagged bark and truck dispatches. <a class="inline-link" href="/production/">See how we work</a>.</figcaption>
+</figure></section>
 <div class="metrics"><div class="wrap metric-grid"><div><strong>5</strong><span>Pine bark grades</span></div><div><strong>50 L</strong><span>Standard bag</span></div><div><strong>≈ 2,000</strong><span>Bags per 92–100 m³ truck</span></div><div><strong>60%</strong><span>Maximum one grade per load</span></div></div></div>
 <section class="wrap section"><p class="eyebrow">PRODUCT RANGE</p><h2>Find the grade you need.</h2><div class="list">{products.map(p=><a class="grade-row" href={'/catalog/'+p.id+'/'}><strong>{p.name}</strong><span>{p.size}</span><span><strong data-price-grade={p.id}>—</strong> <small>/ 50 L bag</small></span></a>)}</div><p>Compare all sizes and photos in the <a class="inline-link" href="/catalog/">pine bark catalogue</a>, then <a class="inline-link" href="/calculator/#load-builder">calculate your mixed load</a>.</p></section>
 <section class="band" id="supply"><div class="wrap split"><div><p class="eyebrow">SUPPLY & COLLECTION</p><h2>Plan your pickup.</h2><p>We <a class="inline-link" href="/production/#sorting-and-packing">sort, pack and load</a> in Dubrovytsia, Rivne Oblast, Ukraine and already supply customers in Romania and Slovakia. The buyer arranges the truck; freight is not included in the warehouse price.</p><a class="textlink" href="/production/">See how we work</a></div><ol><li><a class="inline-link" href="/catalog/">Choose your pine bark grades</a> for a mixed load.</li><li><a class="inline-link" href="/calculator/#load-builder">Calculate the load and discuss supply</a> with us to agree availability and a loading date.</li><li>Review <a class="inline-link" href="/production/#warehouse-pickup">warehouse collection details</a> and agree contract terms before shipment.</li></ol></div></section>
 </Base>
 
+
+<style>
+  .hero-collage { min-width: 0; margin: 0; }
+  .collage-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+  .collage-tile { position: relative; overflow: hidden; border-radius: 5px; isolation: isolate; background: var(--soft); aspect-ratio: 1.1; }
+  .collage-feature { grid-column: 1/-1; aspect-ratio: 16/10; }
+  .collage-tile img { display: block; width:100%; height:100%; aspect-ratio: auto; object-fit: cover; border-radius:0; }
+  .collage-feature img { object-position: center 56%; }
+  .collage-warehouse img { object-position: 68% 50%; }
+  .collage-truck img { object-position:center 25%; }
+  .collage-bags img { object-position:center 40%; }
+  .collage-tile::after { content:''; position:absolute; inset:45% 0 0; background:linear-gradient(transparent,rgba(15,24,17,.66)); pointer-events:none; }
+  .collage-tile span { position:absolute; z-index:1; bottom:8px; left:9px; right:5px; font-size:clamp(.68rem,1.3vw,.85rem); font-weight:750; color:white; line-height:1.2; }
+  .collage-feature span { font-size:1rem; bottom:12px; left:13px; }
+  .hero-collage figcaption { margin-top:4px; }
+  @media(max-width:720px){ .collage-grid { gap:6px; } .collage-feature{aspect-ratio: 16/9;} .collage-tile:not(.collage-feature) { aspect-ratio:1; } }
+</style>
