@@ -9,12 +9,13 @@ export function getStaticPaths() {
 const { p } = Astro.props;
 const title = p.name + ' pine bark · ' + p.size;
 const description = p.description + ' Standard export bag: 50 litres. Collection from Dubrovytsia, Rivne Oblast, Ukraine.';
-const calculator = '/calculator/?grade=' + p.id;
+const calculator = '/calculator/?grade=' + p.id + '#load-builder';
+const otherGrades = products.filter(grade => grade.id !== p.id);
 const gallery = galleries[p.id];
 ---
 <Base title={title} description={description}>
   <section class="wrap section">
-    <a class="textlink" href="/catalog/">All pine bark grades</a>
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a class="inline-link" href="/">Home</a><span aria-hidden="true">/</span><a class="inline-link" href="/catalog/">Catalogue</a><span aria-hidden="true">/</span><span aria-current="page">{p.name}</span></nav>
     <div class="split detail">
       <div>
         <p class="eyebrow">SORTED PINE BARK</p>
@@ -24,16 +25,24 @@ const gallery = galleries[p.id];
           <dt>Grade size</dt>
           <dd>{p.size} ({p.cm})</dd>
           <dt>Standard packaging</dt>
-          <dd>50 L bag</dd>
+          <dd>50 L bag · <a class="inline-link" href="/production/#sorting-and-packing">sorting and packing</a></dd>
           <dt>Warehouse price</dt>
           <dd>{unit(p.cents)} per bag · demo</dd>
           <dt>Collection</dt>
-          <dd>Dubrovytsia, Rivne Oblast, Ukraine · transport excluded</dd>
+          <dd><a class="inline-link" href="/production/#warehouse-pickup">Warehouse in Dubrovytsia</a>, Rivne Oblast, Ukraine · transport excluded</dd>
         </dl>
-        <a class="primary" href={calculator}>Calculate a load</a>
+        <div class="actions"><a class="primary" href={calculator}>Calculate with {p.name}</a><a class="secondary" href="/catalog/">Compare grades</a></div>
       </div>
       <GradeGallery {...gallery} />
     </div>
+    <section class="related-grades" aria-labelledby="related-grades-title">
+      <h2 id="related-grades-title">Complete your mixed truckload.</h2>
+      <p>No single grade can exceed 60% of the bags. Combine {p.name} with other grades and check the mix in our <a class="inline-link" href={calculator}>truckload calculator</a>.</p>
+      <ul class="related-grid">
+        {otherGrades.map(grade => <li><a href={'/catalog/'+grade.id+'/'}><strong>{grade.name}</strong><span>{grade.size}</span><span class="textlink">View grade →</span></a></li>)}
+      </ul>
+      <p class="related-note">Planning collection? Read our <a class="inline-link" href="/#supply">supply terms</a> or see <a class="inline-link" href="/production/">production and loading</a>.</p>
+    </section>
   </section>
 </Base>
 
