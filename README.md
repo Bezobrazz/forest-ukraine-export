@@ -1,6 +1,9 @@
 # Forest Ukraine export catalogue
 
-English-first private draft in Astro, TypeScript and Tailwind. Run npm ci and npm run build. The output lives in dist/. The site is noindex during private review. Future localized variants should use separate URL paths and language metadata; do not advertise missing variants.
+English-first private draft in Astro, TypeScript and Tailwind, deployed on Vercel. Run npm ci and npm run build. Static catalogue pages and a single on-demand API route are built using the Astro Vercel adapter. The site remains noindex during private review.
 
-Approved catalogue and logistics are included. All prices and currency conversions are marked demo. Production: replace price reads with an ERP-backed approved public-price view, render EUR directly on product pages, get official PLN/RON rate and date on the server, and revalidate quote totals and mix before emailing the business and the buyer. The demo form stores and sends nothing. Do not publish demo prices or private contract templates. Confirm any photograph whose specific grade is not evidenced before adding it.
+## Export prices
 
+Set the sensitive, **server-only** Vercel Production environment variable `FOREST_ERP_PRICE_TOKEN` to the authorized read-only ERP token. Never commit it or prefix it with PUBLIC_. The endpoint `GET /api/prices/` requests the fixed ERP snapshot endpoint and returns only the five export EUR per-bag prices (integer cents, null if unavailable) and the time of the successful retrieval. It does not access or modify any other ERP data. The browser fetches it on every page load and checks again when an open page passes midnight in Kyiv. Both the catalogue and calculator use the same snapshot. Failed refreshes hide unavailable prices and prevent quoting selected unavailable grades. No demo prices are used.
+
+The calculator uses EUR only; local currency conversions need verified official rates before they are enabled. Freight is excluded. The draft inquiry form stores and sends nothing. Before enabling email, revalidate quote totals and mix on the server. Confirm any photograph whose specific grade is not evidenced before adding it. Future localized variants should use separate URL paths and language metadata.
