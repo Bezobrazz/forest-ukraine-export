@@ -1,5 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
+const reels = [
+  { id: 'C3aYoihNSwQ', cover: '/img/reels/C3aYoihNSwQ.jpg', title: 'Pine bark truck dispatch', category: 'TRUCKLOAD', date: '2024-02-16', label: '16 Feb 2024', duration: '0:10', alt: 'Open-sided truck filled with stacked bags of pine bark' },
+  { id: 'DJ_PdnksHkC', cover: '/img/kharkiv-dispatch.jpg', title: 'Medium-grade bark for Kharkiv', category: 'DOMESTIC DISPATCH', date: '2025-05-23', label: '23 May 2025', duration: '0:03', alt: 'Stacks of bagged medium-grade pine bark prepared for our Kharkiv warehouse' },
+  { id: 'C3-GiekLX4M', cover: '/img/reels/C3-GiekLX4M.jpg', title: 'Inside our Kharkiv warehouse', category: 'WAREHOUSE', date: '2024-03-01', label: '1 Mar 2024', duration: '0:06', alt: 'Rows of pine bark bags stacked inside a warehouse' },
+  { id: 'C7Oz9xuig1T', cover: '/img/reels/C7Oz9xuig1T.jpg', title: 'Pine bark in the garden', category: 'PRODUCT IN USE', date: '2024-05-21', label: '21 May 2024', duration: '0:22', alt: 'Packaged pine bark from the original product reel' },
+];
 ---
 <Base title="Production and loading in Dubrovytsia" description="See how Forest Ukraine sorts, packs and prepares mixed truckloads of pine bark in Dubrovytsia, Rivne Oblast, Ukraine.">
   <section class="wrap section production-intro">
@@ -26,12 +32,119 @@ import Base from '../layouts/Base.astro';
     <figure class="production-truck"><img src="/img/works.jpg" width="640" height="853" alt="Open truck loaded with bags of Forest Ukraine pine bark" loading="lazy" /><figcaption>Forest Ukraine · truck loaded with bagged bark</figcaption></figure>
     <div><p class="eyebrow">WAREHOUSE PICKUP</p><h2>Agree the mix and loading date.</h2><p>We already supply customers in Romania and Slovakia. You arrange the truck. We confirm availability and agree the loading date and contract terms before collection.</p><p>Warehouse prices exclude transport.</p><a class="primary" href="/calculator/">Calculate a load</a></div>
   </section>
-  <section class="band"><div class="wrap split dispatch-feature">
-    <div><p class="eyebrow">FROM OUR INSTAGRAM</p><h2>Medium-grade bark on its way to Kharkiv.</h2>
-    <p>This is a domestic shipment to our Kharkiv warehouse. The clip cover shows the bags prepared for dispatch, not an export load.</p>
-    <a class="secondary" href="https://www.instagram.com/forest.kh.ua/reel/DJ_PdnksHkC/" target="_blank" rel="noopener noreferrer">Open the reel on Instagram</a>
-    <p class="dispatch-note">Instagram may require sign-in to play the reel.</p></div>
-    <figure><img class="dispatch-cover" src="/img/kharkiv-dispatch.jpg" width="361" height="640" alt="Stacked bags of medium pine bark, with Ukrainian text stating they are bound for the Kharkiv warehouse" loading="lazy" /><figcaption>Original reel cover · @forest.kh.ua</figcaption></figure>
-  </div></section>
+  <section class="band instagram-reels" aria-labelledby="reels-heading">
+    <div class="wrap">
+      <div class="reels-heading">
+        <div>
+          <p class="eyebrow">FROM OUR INSTAGRAM</p>
+          <h2 id="reels-heading">A closer look at our work.</h2>
+          <p>Real clips from our warehouses, truck dispatches and pine bark products.</p>
+        </div>
+        <a class="secondary" href="https://www.instagram.com/forest.kh.ua/reels/" target="_blank" rel="noopener noreferrer">Follow @forest.kh.ua ↗</a>
+      </div>
+      <div class="reels-toolbar" hidden>
+        <span class="reels-position" aria-live="polite"></span>
+        <div class="reels-controls">
+          <button type="button" data-reel-prev aria-label="Previous reel" aria-controls="reels-track">←</button>
+          <button type="button" data-reel-next aria-label="Next reel" aria-controls="reels-track">→</button>
+        </div>
+      </div>
+      <ul class="reels-track" id="reels-track" tabindex="0" aria-label="Instagram reels">
+        {reels.map(reel => (
+          <li class="reel-card">
+            <a href={'https://www.instagram.com/reel/' + reel.id + '/'} target="_blank" rel="noopener noreferrer" aria-label={reel.title + ' — watch on Instagram'}>
+              <div class="reel-image">
+                <img src={reel.cover} width="360" height="640" alt={reel.alt} loading="lazy" decoding="async" />
+                <span class="reel-duration">{reel.duration}</span>
+              </div>
+              <div class="reel-copy">
+                <span class="reel-category">{reel.category}</span>
+                <h3>{reel.title}</h3>
+                <time datetime={reel.date}>{reel.label}</time>
+                <span class="reel-link">Watch reel ↗</span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="reels-note">Original Reel covers from @forest.kh.ua. Historical posts reflect the dates shown; current export terms are listed separately. Instagram may require sign-in to play videos.</p>
+    </div>
+  </section>
 </Base>
+<style>
+  .instagram-reels { padding-block: clamp(40px, 6vw, 76px); }
+  .reels-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+  .reels-heading p:last-child { max-width: 48rem; color: var(--muted); margin: 0; }
+  .reels-heading .secondary { flex-shrink: 0; }
+  .reels-toolbar, .reels-controls { display: flex; align-items: center; gap: 10px; }
+  .reels-toolbar { justify-content: space-between; margin-bottom: 14px; }
+  .reels-position, .reels-note { color: var(--muted); font-size: .875rem; }
+  .reels-controls button { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--green); border-radius: 50%; background: var(--paper); font-size: 1.4rem; line-height: 1; }
+  .reels-controls button:not(:disabled):hover { background: var(--green); color: white; }
+  .reels-track { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 2px; padding: 4px 2px 16px; margin: 0; list-style: none; scrollbar-color: #91a591 transparent; }
+  .reel-card { flex: 0 0 calc((100% - 36px) / 3); min-width: 0; scroll-snap-align: start; padding: 0; }
+  .reel-card a { display: block; height: 100%; text-decoration: none; overflow: hidden; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; transition: border-color .2s; }
+  .reel-card a:hover { border-color: var(--green); }
+  .reel-card a:focus-visible { outline-offset: -3px; }
+  .reel-image { position: relative; aspect-ratio: 9 / 16; background: #d7dfd3; overflow: hidden; }
+  .reel-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .reel-duration { position: absolute; top: 10px; right: 10px; background: #17251ae6; color: white; padding: 4px 9px; border-radius: 4px; font-size: .8rem; font-weight: 700; }
+  .reel-copy { padding: 15px; }
+  .reel-category { font-size: .73rem; font-weight: 800; letter-spacing: .09em; color: var(--green); }
+  .reel-copy h3 { font-size: 1.22rem; margin: 8px 0 5px; font-weight: 780; line-height: 1.24; }
+  .reel-copy time { display: block; font-size: .85rem; color: var(--muted); }
+  .reel-link { display: inline-block; margin-top: 15px; color: var(--green); font-weight: 760; }
+  .reel-card a:hover .reel-link { text-decoration: underline; }
+  .reels-note { margin-top: 10px; }
+  @media (max-width: 880px) { .reel-card { flex-basis: calc((100% - 18px) / 2); } }
+  @media (max-width: 560px) {
+    .reels-heading { align-items: flex-start; flex-direction: column; }
+    .reel-card { flex-basis: 82%; }
+    .reels-track { gap: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .reel-card a { transition: none; } }
+</style>
+<script>
+  const track = document.querySelector<HTMLElement>('#reels-track');
+  const toolbar = document.querySelector<HTMLElement>('.reels-toolbar');
+  const prev = document.querySelector<HTMLButtonElement>('[data-reel-prev]');
+  const next = document.querySelector<HTMLButtonElement>('[data-reel-next]');
+  const position = document.querySelector<HTMLElement>('.reels-position');
+
+  if (track && toolbar && prev && next && position) {
+    const cards = Array.from(track.querySelectorAll<HTMLElement>('.reel-card'));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const left = track.scrollLeft;
+      const first = cards.findIndex(card => card.offsetLeft - cards[0].offsetLeft + card.offsetWidth > left + 8);
+      const visible = cards.filter(card => {
+        const start = card.offsetLeft - cards[0].offsetLeft;
+        return start >= left - 8 && start + card.offsetWidth <= left + track.clientWidth + 8;
+      });
+      const start = visible.length ? cards.indexOf(visible[0]) + 1 : Math.max(1, first + 1);
+      const end = visible.length ? cards.indexOf(visible[visible.length - 1]) + 1 : start;
+      const label = start === end ? `${start} / ${cards.length}` : `${start}–${end} / ${cards.length}`;
+      if (position.textContent !== label) position.textContent = label;
+      prev.disabled = left <= 2;
+      next.disabled = left >= max - 2;
+      toolbar.hidden = max <= 2;
+    };
+    const move = (direction: number) => {
+      const stride = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth;
+      track.scrollBy({ left: direction * stride, behavior: reduced.matches ? 'instant' : 'smooth' });
+    };
+    prev.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    track.addEventListener('scroll', sync, { passive: true });
+    track.addEventListener('keydown', event => {
+      if (event.target !== track || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      move(event.key === 'ArrowLeft' ? -1 : 1);
+    });
+    new ResizeObserver(sync).observe(track);
+    sync();
+  }
+</script>
+
 
