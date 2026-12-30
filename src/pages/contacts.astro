@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-const mapEmbed = 'https://maps.google.com/maps?q=51.551401%2C26.591908&z=16&output=embed';
-const mapsLink = 'https://maps.app.goo.gl/XNbKorDPYanedVit7';
-const directions = 'https://www.google.com/maps/dir/?api=1&destination=51.551401%2C26.591908';
+const city = 'Dubrovytsia, Rivne Oblast, Ukraine';
+const mapEmbed = 'https://maps.google.com/maps?q=' + encodeURIComponent(city) + '&z=12&output=embed';
+const mapsLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(city);
 ---
 <Base title="Contacts and production location" description="Contact Forest Ukraine for long-term wholesale pine bark supply. Export sales phone and email, production and collection location in Dubrovytsia, Rivne Oblast, Ukraine.">
   <section class="wrap section contacts-intro">
@@ -23,15 +23,10 @@ const directions = 'https://www.google.com/maps/dir/?api=1&destination=51.551401
       </article>
       <article class="contact-panel location-panel" id="production-location">
         <h2>Production &amp; collection</h2>
-        <address>
-          <strong>88 Yuriia Kolesnyka Street</strong><br />
-          Dubrovytsia, Rivne Oblast, 34100, Ukraine<br />
-          <span lang="uk">вул. Юрія Колесника, 88 (колишня вул. Гагаріна), м. Дубровиця</span>
-        </address>
-        <div class="map-frame"><iframe title="Forest Ukraine production and loading location in Dubrovytsia" src={mapEmbed} width="600" height="380" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
-        <p class="map-coordinate">GPS: 51.551401, 26.591908</p>
-        <div class="actions"><a class="secondary" href={mapsLink} target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a><a class="textlink" href={directions} target="_blank" rel="noopener noreferrer">Get directions ↗</a></div>
-        <p class="access-note">Please confirm your loading slot and truck access with our sales team before travelling. <a class="inline-link" href="/production/#warehouse-pickup">See collection details</a>.</p>
+        <address><strong>Dubrovytsia</strong><br />Rivne Oblast, Ukraine</address>
+        <div class="map-frame"><iframe title="City of Dubrovytsia, Rivne Oblast, Ukraine" src={mapEmbed} width="600" height="380" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+        <div class="actions"><a class="secondary" href={mapsLink} target="_blank" rel="noopener noreferrer">View Dubrovytsia in Google Maps ↗</a></div>
+        <p class="access-note">Please contact our export sales team to arrange collection and receive access details before travelling. <a class="inline-link" href="/production/#warehouse-pickup">See collection details</a>.</p>
       </article>
     </div>
     <p class="related-note">Choose from the <a class="inline-link" href="/catalog/">five pine bark grades</a> and review our <a class="inline-link" href="/#supply">supply and collection terms</a> before contacting us.</p>
@@ -47,10 +42,9 @@ const directions = 'https://www.google.com/maps/dir/?api=1&destination=51.551401
   .contact-details dd { margin:2px 0 0; font-weight:750; font-size:clamp(1rem,2vw,1.2rem); overflow-wrap:anywhere; }
   .contact-details a { color:var(--green); text-decoration:underline; text-underline-offset:3px; }
   address { font-style:normal; line-height:1.55; margin-bottom:16px; }
-  address span { color:var(--muted); font-size:.875rem; display:inline-block; margin-top:6px; }
   .map-frame { overflow:hidden; border:1px solid var(--line); border-radius:4px; background:var(--soft); }
   .map-frame iframe { display:block; width:100%; height:clamp(280px,40vw,380px); border:0; }
-  .map-coordinate,.access-note { font-size:.875rem; color:var(--muted); margin:12px 0; }
+  .access-note { font-size:.875rem; color:var(--muted); margin:12px 0; }
   #production-location { scroll-margin-top:20px; }
   @media(max-width:720px){ .contact-grid{grid-template-columns:minmax(0,1fr);} .contact-panel .actions {align-items:flex-start;} .contact-panel .primary,.contact-panel .secondary{width:100%;min-height:48px;} }
 </style>
