@@ -1,11 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-const documentSamples = [
-  { slug: 'cmr', title: 'International consignment note (CMR)', description: 'Road transport documentation for a cross-border shipment.', pages: 1 },
-  { slug: 'phytosanitary-certificate', title: 'Phytosanitary certificate', description: 'An official plant-health certificate issued for the shipment.', pages: 1 },
-  { slug: 'commercial-invoice', title: 'Commercial invoice', description: 'Product grades, commercial terms and shipment details.', pages: 1 },
-  { slug: 'customs-declaration', title: 'Export customs declaration', description: 'An example of the customs declaration and its supplement.', pages: 2 },
-];
 const reels = [
   { id: 'C3aYoihNSwQ', cover: '/img/reels/C3aYoihNSwQ.jpg', title: 'Pine bark truck dispatch', category: 'TRUCKLOAD', date: '2024-02-16', label: '16 Feb 2024', duration: '0:10', alt: 'Open-sided truck filled with stacked bags of pine bark' },
   { id: 'DJ_PdnksHkC', cover: '/img/kharkiv-dispatch.jpg', title: 'Medium-grade bark for Kharkiv', category: 'DOMESTIC DISPATCH', date: '2025-05-23', label: '23 May 2025', duration: '0:03', alt: 'Stacks of bagged medium-grade pine bark prepared for our Kharkiv warehouse' },
@@ -38,26 +32,11 @@ const reels = [
     <figure class="production-truck"><img src="/img/works.jpg" width="640" height="853" alt="Open truck loaded with bags of Forest Ukraine pine bark" loading="lazy" /><figcaption>Forest Ukraine · truck loaded with bagged bark</figcaption></figure>
     <div><p class="eyebrow">WAREHOUSE PICKUP</p><h2>Agree the mix and loading date.</h2><p>We already export pine bark to Moldova and Slovakia and welcome new wholesale partners for long-term supply. You arrange the truck; we confirm availability and agree the loading date and contract terms before collection.</p><p>Warehouse prices exclude transport. <a class="inline-link" href="/catalog/">Compare pine bark grades and per-bag prices</a> before arranging your truck.</p><div class="actions"><a class="primary" href="/calculator/#load-builder">Calculate a load</a><a class="secondary" href="/contacts/#production-location">Production location</a></div></div>
   </section>
-  <section class="wrap section export-documents" id="export-documents" aria-labelledby="documents-heading">
-    <p class="eyebrow">EXPORT DOCUMENTATION</p>
-    <h2 id="documents-heading">Examples of export documents.</h2>
-    <p class="documents-intro">See redacted examples of documents prepared for a real pine bark export shipment. Personal and commercial details are permanently removed. The documents required for your shipment depend on the destination and agreed supply terms.</p>
-    <div class="document-grid">
-      {documentSamples.map(doc => (
-        <article class="document-card">
-          <a class="document-preview" href={'/documents/' + doc.slug + '.pdf'} target="_blank" rel="noopener noreferrer" aria-label={'Open redacted ' + doc.title + ' example PDF in a new tab'}>
-            <img src={'/documents/' + doc.slug + '.webp'} width="650" height={doc.slug === 'customs-declaration' ? 972 : 945} loading="lazy" decoding="async" alt={'Redacted sample of ' + doc.title + ' — not valid for shipment'}/>
-          </a>
-          <div class="document-copy">
-            <p class="document-type">REDACTED SAMPLE · {doc.pages === 1 ? '1 PAGE' : '2 PAGES'}</p>
-            <h3>{doc.title}</h3>
-            <p>{doc.description}</p>
-            <a class="inline-link document-link" href={'/documents/' + doc.slug + '.pdf'} target="_blank" rel="noopener noreferrer">View example (PDF) ↗</a>
-          </div>
-        </article>
-      ))}
-    </div>
-    <p class="documents-note">These examples are for information only and are not valid for shipment. <a class="inline-link" href="/contacts/">Contact export sales</a> to discuss documentation for your order.</p>
+  <section class="wrap section" id="export-documents">
+    <p class="eyebrow">EXPORT &amp; DOCUMENTATION</p>
+    <h2>Documents and supply process.</h2>
+    <p>Explore our export cooperation process and redacted examples of documentation from a real shipment.</p>
+    <a class="secondary" href="/export/">View export documents and cooperation</a>
   </section>
   <section class="band instagram-reels" aria-labelledby="reels-heading">
     <div class="wrap">
@@ -99,20 +78,6 @@ const reels = [
   </section>
 </Base>
 <style>
-  .export-documents { scroll-margin-top: 100px; }
-  .documents-intro { max-width: 52rem; }
-  .document-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; margin-top: 24px; }
-  .document-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); background: var(--paper); border-radius: 6px; overflow: hidden; }
-  .document-preview { display: grid; place-items: center; padding: 12px; background: var(--soft); min-width: 0; }
-  .document-preview img { display: block; width:100%; height:auto; aspect-ratio: 650 / 972; object-fit: contain; border-radius: 2px; }
-  .document-copy { display:flex; flex-direction:column; flex: 1; padding: 16px; }
-  .document-type { color:var(--green); font-size: .68rem; font-weight: 750; letter-spacing: .06em; margin:0 0 8px; }
-  .document-copy h3 { font-size: 1.13rem; margin:0 0 8px; line-height:1.25; }
-  .document-copy p:not(.document-type) { color:var(--muted); font-size:.93rem; margin:0 0 12px; }
-  .document-link { display:flex; align-items:center; min-height:44px; margin-top:auto; font-weight:700; }
-  .documents-note { color:var(--muted); font-size:.88rem; margin-top:18px; }
-  @media(max-width: 900px) { .document-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-  @media(max-width: 560px) { .document-grid { grid-template-columns: minmax(0,1fr); gap:18px; } .document-preview img { max-width:340px; } }
   .process-photo { margin: 18px 0 0; }
   .process-photo img { aspect-ratio: 4/3; object-fit: cover; width:100%; height:auto; }
   .instagram-reels { padding-block: clamp(40px, 6vw, 76px); }

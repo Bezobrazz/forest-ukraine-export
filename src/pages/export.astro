@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+const documentSamples = [
+  { slug: 'cmr', title: 'International consignment note (CMR)', description: 'Road transport documentation for a cross-border shipment.', pages: 1 },
+  { slug: 'phytosanitary-certificate', title: 'Phytosanitary certificate', description: 'An official plant-health certificate issued for the shipment.', pages: 1 },
+  { slug: 'commercial-invoice', title: 'Commercial invoice', description: 'Product grades, commercial terms and shipment details.', pages: 1 },
+  { slug: 'customs-declaration', title: 'Export customs declaration', description: 'An example of the customs declaration and its supplement.', pages: 2 },
+];
+---
+<Base title="Export cooperation and documentation" description="See how Forest Ukraine arranges wholesale export collections, prepares export documents and discusses supply agreements. Review anonymized examples from a real shipment.">
+  <section class="wrap section export-hero">
+    <p class="eyebrow">EXPORT &amp; DOCUMENTATION</p>
+    <h1>From first inquiry to export collection.</h1>
+    <p class="lead">We supply wholesale pine bark in 50-litre bags from Dubrovytsia, Ukraine. We already export to Moldova and Slovakia and welcome new long-term wholesale partners.</p>
+    <div class="actions"><a class="primary" href="/calculator/#load-builder">Calculate a mixed load</a><a class="secondary" href="#export-documents">See example documents</a></div>
+  </section>
+  <section class="band" id="cooperation"><div class="wrap">
+    <p class="eyebrow">HOW WE COOPERATE</p><h2>Four steps to arrange your shipment.</h2>
+    <div class="cooperation-grid">
+      <article><span>01</span><h3>Choose your grades</h3><p>Compare the <a class="inline-link" href="/catalog/">five grades</a> and use the <a class="inline-link" href="/calculator/#load-builder">truckload calculator</a> to plan bag quantities and estimated warehouse value.</p></article>
+      <article><span>02</span><h3>Agree the order and contract</h3><p>Confirm availability, quantities, price, payment arrangements, loading date and documentation with export sales before confirming the shipment.</p></article>
+      <article><span>03</span><h3>Prepare and load</h3><p>We sort, bag and prepare the agreed mix at our <a class="inline-link" href="/production/">production facility</a>. The buyer arranges transport.</p></article>
+      <article><span>04</span><h3>Export documentation</h3><p>We coordinate the agreed export documentation. The buyer arranges any import requirements with their carrier or broker; exact requirements depend on the destination.</p></article>
+    </div>
+  </div></section>
+  <section class="wrap section export-documents" id="export-documents" aria-labelledby="documents-heading">
+    <p class="eyebrow">EXPORT DOCUMENTATION</p>
+    <h2 id="documents-heading">Examples of export documents.</h2>
+    <p class="documents-intro">See redacted examples of documents prepared for a real pine bark export shipment. Personal and commercial details are permanently removed. The documents required for your shipment depend on the destination and agreed supply terms.</p>
+    <div class="document-grid">
+      {documentSamples.map(doc => (
+        <article class="document-card">
+          <a class="document-preview" href={'/documents/' + doc.slug + '.pdf'} target="_blank" rel="noopener noreferrer" aria-label={'Open redacted ' + doc.title + ' example PDF in a new tab'}>
+            <img src={'/documents/' + doc.slug + '.webp'} width="650" height={doc.slug === 'customs-declaration' ? 972 : 945} loading="lazy" decoding="async" alt={'Redacted sample of ' + doc.title + ' — not valid for shipment'}/>
+          </a>
+          <div class="document-copy">
+            <p class="document-type">REDACTED SAMPLE · {doc.pages === 1 ? '1 PAGE' : '2 PAGES'}</p>
+            <h3>{doc.title}</h3>
+            <p>{doc.description}</p>
+            <a class="inline-link document-link" href={'/documents/' + doc.slug + '.pdf'} target="_blank" rel="noopener noreferrer">View example (PDF) ↗</a>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="documents-note">These examples are for information only and are not valid for shipment. <a class="inline-link" href="/contacts/">Contact export sales</a> to discuss documentation for your order.</p>
+  </section>
+
+  <section class="band" id="sample-agreement"><div class="wrap split">
+    <div><p class="eyebrow">SUPPLY AGREEMENT</p><h2>Discuss the agreement before shipment.</h2><p>Each order is agreed individually. The commercial and legal terms in the final contract are confirmed by both parties before shipment.</p><div class="actions"><a class="secondary" href="/contacts/">Request a sample agreement</a></div></div>
+    <div class="agreement-card"><h3>What we agree together</h3><ul><li>Product specifications, quantities and warehouse prices</li><li>Payment and collection terms</li><li>Quality, packaging and documentation requirements</li><li>Responsibilities, claims and agreement validity</li></ul><p class="documents-note">The agreement is provided for review during the commercial discussion.</p></div>
+  </div></section>
+  <section class="wrap section"><p class="eyebrow">LET'S WORK TOGETHER</p><h2>Looking for a long-term supplier?</h2><p>Tell us the grades and volumes you need. We'll discuss your order and the documentation required for the destination.</p><div class="actions"><a class="primary" href="/contacts/">Contact export sales</a><a class="secondary" href="/calculator/">Plan a load</a></div></section>
+</Base>
+<style>
+  .export-documents { scroll-margin-top: 100px; }
+  .documents-intro { max-width: 52rem; }
+  .document-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; margin-top: 24px; }
+  .document-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); background: var(--paper); border-radius: 6px; overflow: hidden; }
+  .document-preview { display: grid; place-items: center; padding: 12px; background: var(--soft); min-width: 0; }
+  .document-preview img { display: block; width:100%; height:auto; aspect-ratio: 650 / 972; object-fit: contain; border-radius: 2px; }
+  .document-copy { display:flex; flex-direction:column; flex: 1; padding: 16px; }
+  .document-type { color:var(--green); font-size: .68rem; font-weight: 750; letter-spacing: .06em; margin:0 0 8px; }
+  .document-copy h3 { font-size: 1.13rem; margin:0 0 8px; line-height:1.25; }
+  .document-copy p:not(.document-type) { color:var(--muted); font-size:.93rem; margin:0 0 12px; }
+  .document-link { display:flex; align-items:center; min-height:44px; margin-top:auto; font-weight:700; }
+  .documents-note { color:var(--muted); font-size:.88rem; margin-top:18px; }
+  @media(max-width: 900px) { .document-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  @media(max-width: 560px) { .document-grid { grid-template-columns: minmax(0,1fr); gap:18px; } .document-preview img { max-width:340px; } }
+
+  .export-hero .lead { max-width: 54rem; }
+  .cooperation-grid { display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap:16px; margin-top:24px; }
+  .cooperation-grid article,.agreement-card { background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:20px; }
+  .cooperation-grid article span { color:var(--green); font-size:1.2rem; font-weight:750; }
+  .cooperation-grid h3 { margin:12px 0 8px; font-size:1.2rem; }
+  .cooperation-grid p { margin:0; }
+  .agreement-card ul { padding-left: 20px; line-height:1.7; }
+  @media(max-width:900px){ .cooperation-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:560px){ .cooperation-grid { grid-template-columns:minmax(0,1fr); } }
+</style>
