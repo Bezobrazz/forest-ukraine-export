@@ -1,4 +1,5 @@
 ---
+import PriceUpdate from '../../components/PriceUpdate.astro';
 import Base from '../../layouts/Base.astro';
 import GradeGallery from '../../components/GradeGallery.astro';
 import { galleries } from '../../lib/grade-gallery';
@@ -27,7 +28,7 @@ const gallery = galleries[p.id];
           <dt>Standard packaging</dt>
           <dd>50 L bag · <a class="inline-link" href="/production/#sorting-and-packing">sorting and packing</a></dd>
           <dt>Warehouse price</dt>
-          <dd><strong data-price-grade={p.id}>—</strong> per 50 L bag</dd>
+          <dd><strong data-price-grade={p.id}>—</strong> per 50 L bag<PriceUpdate /></dd>
           <dt>Collection</dt>
           <dd><a class="inline-link" href="/production/#warehouse-pickup">Warehouse in Dubrovytsia</a>, Rivne Oblast, Ukraine · transport excluded</dd>
         </dl>
