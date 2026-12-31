@@ -32,17 +32,21 @@ const nav = uk ? [{href:'/uk/#products',label:'Каталог'},{href:'/calculat
 <script>
   import { subscribePrices, refreshPrices, startDailyRefresh, formatPriceUpdate } from '../lib/live-prices';
   import { unit } from '../lib/catalog';
+  const domestic = document.documentElement.lang === 'uk';
+  const uah = new Intl.NumberFormat('uk-UA',{style:'currency',currency:'UAH',minimumFractionDigits:0,maximumFractionDigits:2});
   const statuses = Array.from(document.querySelectorAll<HTMLElement>('[data-price-status]'));
   const retries = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-retry-prices]'));
   subscribePrices(state => {
     for (const el of document.querySelectorAll<HTMLElement>('[data-price-grade]')) {
       const cents = state.kind === 'ready' ? state.snapshot.prices[el.dataset.priceGrade as keyof typeof state.snapshot.prices] : null;
-      el.textContent = typeof cents === 'number' ? unit(cents) : state.kind === 'loading' ? '—' : 'Unavailable';
+      el.textContent = typeof cents === 'number' ? (domestic ? uah.format(cents/100) : unit(cents)) : state.kind === 'loading' ? '—' : domestic ? 'Недоступно' : 'Unavailable';
     }
     for (const status of statuses) {
       if (status.hasAttribute('data-price-exception-only')) status.hidden = !(state.kind === 'error' || (state.kind === 'ready' && state.snapshot.stale && !state.refreshing));
       status.dataset.error = String(state.kind === 'error' || (state.kind === 'ready' && state.snapshot.stale && !state.refreshing));
-      status.textContent = state.kind === 'ready'
+      status.textContent = domestic ? (state.kind === 'ready'
+        ? (state.refreshing ? 'Перевіряємо ERP · Останнє оновлення: ' : state.snapshot.stale ? 'ERP тимчасово недоступна · Останнє оновлення: ' : 'Ціни оновлено: ') + formatPriceUpdate(state.snapshot.updatedAt)
+        : state.kind === 'error' ? 'Ціни тимчасово недоступні. ' + (state.lastUpdated ? 'Останнє оновлення: '+formatPriceUpdate(state.lastUpdated) : 'Успішного оновлення ще не було.') : 'Оновлюємо ціни…') : state.kind === 'ready'
         ? (state.refreshing ? 'Checking ERP · Last saved export prices: ' : state.snapshot.stale ? 'ERP temporarily unavailable · Last saved export prices: ' : 'Export prices updated: ') + formatPriceUpdate(state.snapshot.updatedAt)
         : state.kind === 'error'
           ? 'Current export prices unavailable. ' + (state.lastUpdated ? 'Last successful update: ' + formatPriceUpdate(state.lastUpdated) : 'No successful update yet.')
