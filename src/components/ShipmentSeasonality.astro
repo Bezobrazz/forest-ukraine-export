@@ -62,7 +62,7 @@ const full=uk?['Січень','Лютий','Березень','Квітень','
     const current=cells[month-1];
     if(current){
       current.setAttribute('aria-current','date');marker.hidden=false;
-      const position=()=>{const rect=current.getBoundingClientRect();const parent=scale.getBoundingClientRect();const days=new Date(Date.UTC(year,month,0)).getUTCDate();marker.style.left=(rect.left-parent.left+rect.width*(day-.5)/days)+'px';};
+      const position=()=>{const rect=current.getBoundingClientRect();const parent=scale.getBoundingClientRect();const days=new Date(Date.UTC(year,month,0)).getUTCDate();const x=rect.left-parent.left+rect.width*(day-.5)/days;marker.style.left=Math.max(5,Math.min(parent.width-5,x))+'px';};
       position();new ResizeObserver(position).observe(scale);
       chart.querySelector<HTMLElement>('[data-current-label]')!.textContent=(uk?'Зараз · ':'Now · ')+new Intl.DateTimeFormat(loc,{timeZone:'Europe/Kyiv',day:'numeric',month:'short'}).format(now);
     }
