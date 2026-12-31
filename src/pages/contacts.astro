@@ -34,8 +34,9 @@ const mapsLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIC
 </Base>
 <style>
   .contacts-intro h1 { max-width: 850px; }
-  .contact-grid { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr); gap:clamp(15px,3vw,32px); align-items:start; }
+  .contact-grid { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr); gap:clamp(15px,3vw,32px); align-items:stretch; }
   .contact-panel { min-width:0; border:1px solid var(--line); border-radius:5px; padding:clamp(16px,3vw,28px); background:white; }
+  @media(min-width:721px){ .contact-panel{display:flex;flex-direction:column;} .contact-panel:not(.location-panel) .actions{margin-top:auto;} .location-panel .access-note{margin-bottom:0;} }
   .contact-panel h2 { font-size:clamp(1.55rem,3vw,2.3rem); letter-spacing:-.035em; }
   .contact-details { margin-block:24px; }
   .contact-details dt { color:var(--muted); font-size:.85rem; font-weight:700; margin-top:16px; }
