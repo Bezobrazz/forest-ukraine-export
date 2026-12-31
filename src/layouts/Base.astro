@@ -14,7 +14,7 @@ const nav = uk ? [{href:'/uk/catalog/',label:'Каталог'},{href:'/uk/calcul
 <body>
 <a class="skip" href="#main">{uk ? "До основного вмісту" : "Skip to content"}</a>
 <header class="wrap head">
-  <a class="brand" href={home}><img src="/mark.svg" alt="" width="36" height="36" /><span>FOREST <small>UKRAINE</small></span></a>
+  <a class="brand" href={home}><img src="/mark.svg" alt="" width="36" height="36" /><span>PINE BARK <small>UKRAINE</small></span></a>
   <nav class="main-nav" aria-label={uk ? 'Основна навігація' : 'Main navigation'}>{nav.map(link => <a href={link.href}>{link.label}</a>)}</nav>
   <div class="language-switch">
     <label class="sr-only" for="language-select">{uk ? 'Мова сайту' : 'Website language'}</label>
