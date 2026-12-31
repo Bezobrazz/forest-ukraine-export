@@ -1,4 +1,5 @@
 ---
+import ShipmentEstimate from "../../components/ShipmentEstimate.astro";
 import PriceUpdate from '../../components/PriceUpdate.astro';
 import ShipmentPlanning from '../../components/ShipmentPlanning.astro';
 import Base from '../../layouts/Base.astro';
@@ -9,7 +10,7 @@ import {productsUk as products} from '../../lib/catalog-uk';
 <p class="eyebrow">ОПТОВА ПАРТІЯ · РОЗРАХУНОК ВАРТОСТІ</p><h1>Сформуйте вашу партію.</h1><p class="lead">Вкажіть кількість мішків кожної фракції. Перегляньте розміри та фото в <a class="inline-link" href="/uk/catalog/">каталозі соснової кори</a>. Фура 92–100 м³ вміщує орієнтовно 2 000 мішків. Мінімальна оптова партія — 2 000 мішків.</p>
 <div class="calcgrid" id="load-builder">
 <div><div class="list" aria-label="Кількість мішків кори">{products.map(p=><div class="calcrow" data-row data-id={p.id}><div class="calc-grade-info"><label for={p.id}><strong>{p.name}</strong><span>{p.size} · <span data-price-grade={p.id}>—</span> / мішок</span></label><a class="inline-link grade-spec-link" href={'/uk/catalog/'+p.id+'/'} aria-label={'Характеристики: '+p.name}>Фракція →</a></div><input id={p.id} type="number" min="0" max="99999" step="1" inputmode="numeric" value="0" aria-label={p.name+' · мішків'}/><output class="line" for={p.id}>—</output></div>)}</div><button type="button" class="textlink" id="example">Приклад на 2 000 мішків</button></div>
-<aside class="totals"><p><strong>Валюта: UAH · гривня</strong></p><PriceUpdate locale="uk" /><p id="rate">Рекомендовані ціни для внутрішнього ринку, без доставки.</p><div aria-live="polite"><p class="eyebrow">ВАРТІСТЬ ЗІ СКЛАДУ</p><output id="total">—</output><p id="price-warning" class="warning" hidden></p><p id="bag-count">0 мішків · без доставки</p><p id="mix" class="warning" hidden></p></div><button type="button" id="open-inquiry" class="primary" disabled>Обговорити поставку</button></aside>
+<aside class="totals"><p><strong>Валюта: UAH · гривня</strong></p><PriceUpdate locale="uk" /><p id="rate">Рекомендовані ціни для внутрішнього ринку, без доставки.</p><div aria-live="polite"><p class="eyebrow">ВАРТІСТЬ ЗІ СКЛАДУ</p><output id="total">—</output><p id="price-warning" class="warning" hidden></p><p id="bag-count">0 мішків · без доставки</p><p id="mix" class="warning" hidden></p></div><ShipmentEstimate locale="uk" /><button type="button" id="open-inquiry" class="primary" disabled>Обговорити поставку</button></aside>
 </div>
 <p class="related-note">Розрахунок включає лише вартість товару зі складу. Перегляньте <a class="inline-link" href="/uk/production/#warehouse-pickup">умови відвантаження</a> та <a class="inline-link" href="/uk/#supply">умови співпраці</a> перед організацією доставки.</p>
 <ShipmentPlanning locale="uk" calculator />
@@ -62,7 +63,7 @@ byId('inquiry-form').addEventListener('submit',e=>{
  const receipt=byId('receipt');
  const f=new FormData(e.currentTarget as HTMLFormElement);
  receipt.replaceChildren();
- const lines=['Попередній запит · нічого не надіслано',...(priceState.kind==='ready'?['Ціни від '+formatPriceUpdate(priceState.snapshot.updatedAt)+(priceState.snapshot.stale?' · збережені ціни, потребують погодження':'')]:[]),String(f.get('company'))+' · '+String(f.get('name'))+' · '+String(f.get('email')),String(f.get('country')),...d.filter(x=>x.bags).map(x=>rows.find(r=>r.dataset.id===x.id)!.querySelector('strong')!.textContent+' × '+x.bags+' · '+unit(x.bags*x.cents!)),q.bags+' мішків · '+unit(q.cents)+' · без доставки'];
+ const lines=['Попередній запит · нічого не надіслано',...(priceState.kind==='ready'?['Ціни від '+formatPriceUpdate(priceState.snapshot.updatedAt)+(priceState.snapshot.stale?' · збережені ціни, потребують погодження':'')]:[]),String(f.get('company'))+' · '+String(f.get('name'))+' · '+String(f.get('email')),String(f.get('country')),...d.filter(x=>x.bags).map(x=>rows.find(r=>r.dataset.id===x.id)!.querySelector('strong')!.textContent+' × '+x.bags+' · '+unit(x.bags*x.cents!)),q.bags+' мішків · '+unit(q.cents)+' · без доставки',...(document.querySelector<HTMLElement>('[data-shipment-estimate]')?.dataset.etaDate?['Орієнтовне відвантаження: '+document.querySelector<HTMLElement>('[data-shipment-estimate]')!.dataset.etaDate+' (потребує підтвердження)']:[])];
  for(const line of lines){const p=document.createElement('p');p.textContent=line;receipt.append(p);}
  const mail=document.createElement('a');
  mail.className='primary';

@@ -1,0 +1,71 @@
+---
+const {locale='en'}=Astro.props;
+const uk=locale==='uk';
+---
+<section class="shipment-estimate" data-shipment-estimate data-locale={locale} aria-labelledby="shipment-estimate-title">
+  <p id="shipment-estimate-title" class="eyebrow">{uk?'ОРІЄНТОВНА ДАТА ВІДВАНТАЖЕННЯ':'ESTIMATED SHIPMENT DATE'}</p>
+  <div aria-live="polite" aria-atomic="true">
+    <p data-eta-result class="eta-date" hidden></p>
+    <p class="eta-status" data-eta-status>{uk?'Введіть кількість мішків (від 2 000), щоб отримати прогноз.':'Enter your quantities (at least 2,000 bags) to get an estimate.'}</p>
+  </div>
+  <button type="button" class="textlink eta-retry" data-eta-retry hidden>{uk?'Оновити прогноз':'Refresh estimate'}</button>
+  <p class="eta-note">{uk?'Радимо залишити заявку: черга може змінитися, і відвантаження буде можливе раніше. Дату підтверджує відділ продажу.':'Send an inquiry even if the wait is long: the queue may change and an earlier shipment could become available. Sales confirms the date.'}</p>
+</section>
+<style>
+ .shipment-estimate{margin:16px 0 20px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+ .shipment-estimate .eyebrow{font-size:.74rem;margin-bottom:5px;}
+ .eta-date{font-size:clamp(1.35rem,3vw,1.95rem);font-weight:800;line-height:1.2;color:var(--green);margin:8px 0;overflow-wrap:anywhere;}
+ .eta-status,.eta-note{font-size:.85rem;color:var(--muted);margin:8px 0;}
+ .eta-retry{font-size:.82rem;margin:4px 0 8px;min-height:35px;}
+ .eta-note{margin-bottom:0;}
+</style>
+<script>
+ import {gradeIds} from '../lib/price-types';
+ const panel=document.querySelector<HTMLElement>('[data-shipment-estimate]');
+ if(panel){
+  const uk=panel.dataset.locale==='uk';
+  const result=panel.querySelector<HTMLElement>('[data-eta-result]')!;
+  const status=panel.querySelector<HTMLElement>('[data-eta-status]')!;
+  const retry=panel.querySelector<HTMLButtonElement>('[data-eta-retry]')!;
+  const inputs=gradeIds.map(id=>document.getElementById(id) as HTMLInputElement|null).filter((el):el is HTMLInputElement=>!!el);
+  const entry=()=>{const params=new URLSearchParams();let total=0;
+    for(const el of inputs){const qty=Math.max(0,Math.min(99999,Math.floor(Number(el.value)||0)));total+=qty;if(qty)params.set(el.id,String(qty));}
+    return {key:params.toString(),total};
+  };
+  let lastKey='', timer:ReturnType<typeof setTimeout>|undefined, request:AbortController|undefined;
+  const display=(text:string, date?:string)=>{
+    panel.removeAttribute('data-eta-date');
+    status.textContent=text;result.hidden=!date;result.textContent=date?new Intl.DateTimeFormat(uk?'uk-UA':'en-GB',{timeZone:'UTC',dateStyle:'long'}).format(new Date(date+'T12:00:00Z')):'';
+    if(date)panel.dataset.etaDate=date;
+  };
+  async function lookup(key:string){
+   const c=new AbortController();request=c;
+   try{
+    const r=await fetch('/api/shipment-estimate/?'+key,{signal:AbortSignal.any([c.signal,AbortSignal.timeout(18000)])});
+    if(!r.ok)throw Error();
+    const d=await r.json();
+    if(c.signal.aborted||entry().key!==key)return;
+    if(typeof d.etaDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d.etaDate)&&Number.isFinite(Date.parse(d.etaDate))){
+     display(uk?'Прогноз за актуальною чергою та обраним обсягом.':'Estimate for the current queue and selected quantities.',d.etaDate);
+    }else display(uk?'Для цієї партії дату поки не визначено. Залиште заявку, і ми уточнимо термін.':'A date could not yet be estimated for this load. Send an inquiry so we can confirm a window.');
+    retry.hidden=false;
+   }catch{
+    if(c.signal.aborted||entry().key!==key)return;
+    display(uk?'Прогноз тимчасово недоступний. Оновіть його або залиште заявку.':'Estimate temporarily unavailable. Retry or send an inquiry.');
+    retry.hidden=false;
+   }
+  }
+  function update(force=false){
+   const {key,total}=entry();
+   if(!force&&key===lastKey)return;lastKey=key;
+   clearTimeout(timer);request?.abort();retry.hidden=true;
+   if(total<2000){display(uk?'Введіть кількість мішків (від 2 000), щоб отримати прогноз.':'Enter your quantities (at least 2,000 bags) to get an estimate.');return;}
+   display(uk?'Розраховуємо орієнтовну дату…':'Calculating estimated date…');
+   timer=setTimeout(()=>lookup(key),force?0:900);
+  }
+  inputs.forEach(e=>{e.addEventListener('input',()=>update());e.addEventListener('change',()=>update());});
+  document.getElementById('example')?.addEventListener('click',()=>setTimeout(()=>update(),0));
+  retry.addEventListener('click',()=>update(true));
+  update();
+ }
+</script>
