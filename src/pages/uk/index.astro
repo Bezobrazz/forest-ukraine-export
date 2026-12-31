@@ -29,8 +29,9 @@ const grades = [
 <section class="wrap section" id="products">
   <p class="eyebrow">АСОРТИМЕНТ</p><h2>Оберіть потрібну фракцію.</h2>
   <p>Від дрібного відсіву до крупної кори. Пропонуємо великі оптові партії для виробників субстратів, розсадників, садових центрів і дистриб’юторів.</p>
-  <div class="list">{grades.map(p => <a class="grade-row" href={'/catalog/'+p.id+'/'} hreflang="en"><strong>{p.name}</strong><span>{p.size}</span><span><strong>50 л</strong> <small>· фото й опис (EN)</small></span></a>)}</div>
-  <p>Для актуальної гуртової ціни в гривнях <a class="inline-link" href="#supply">зв’яжіться з нами</a>. Внутрішній прайс і калькулятор ще не представлені в українській версії; англомовний каталог містить експортні ціни.</p>
+  <p class="price-update" data-price-status role="status">Оновлюємо ціни…</p><button type="button" class="secondary" data-retry-prices hidden>Оновити ціни</button>
+  <div class="list">{grades.map(p => <a class="grade-row" href={'/catalog/'+p.id+'/'} hreflang="en"><strong>{p.name}</strong><span>{p.size}</span><span><strong data-price-grade={p.id}>—</strong> <small>/ мішок 50 л</small></span></a>)}</div>
+  <p>Гуртові ціни для внутрішнього ринку в гривнях за мішок 50 л, без доставки. <a class="inline-link" href="#supply">Зв’яжіться з нами</a>, щоб погодити поставку. Посилання на фракції відкривають англомовні описи з експортними цінами.</p>
 </section>
 <section class="band" id="supply"><div class="wrap split">
   <div><p class="eyebrow">ПОСТАЧАННЯ ТА СПІВПРАЦЯ</p><h2>Сплануймо вашу поставку.</h2>
@@ -58,6 +59,10 @@ const grades = [
   @media(max-width:720px){ .collage-grid { gap:6px; } .collage-feature{aspect-ratio: 16/9;} .collage-tile:not(.collage-feature) { aspect-ratio:1; } }
 
   #products { scroll-margin-top:20px; }
+  .price-update { color:var(--muted); font-size:.875rem; }
+  .price-update[data-error="true"] { color:#783d12; }
+  #products .grade-row { grid-template-columns:minmax(0,1.15fr) minmax(0,.8fr) minmax(0,1.1fr); }
+  #products [data-price-grade] { font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
   .hero h1 { overflow-wrap:normal; font-size:clamp(2.5rem,5.8vw,5rem); }
   @media(max-width:720px){ .hero h1 { font-size:clamp(2.45rem,9vw,3.7rem); } .metric-grid strong { font-size:1.4rem; } }
 </style>
