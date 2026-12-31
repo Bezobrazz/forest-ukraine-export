@@ -2,28 +2,30 @@
 interface Props {
   photos: { src: string; label: string }[];
   reference?: string;
+  locale?: string;
 }
-const { photos, reference } = Astro.props;
+const { photos, reference, locale = "en" } = Astro.props;
+const uk = locale === "uk";
 ---
 <section class="grade-gallery" aria-labelledby="grade-photos">
-  <h2 id="grade-photos">{reference ? 'Reference photos' : 'Grade photos'}</h2>
+  <h2 id="grade-photos">{uk ? (reference ? 'Ілюстративні фото' : 'Фото фракції') : (reference ? 'Reference photos' : 'Grade photos')}</h2>
   {reference && <p class="gallery-reference">{reference}</p>}
   <div class="gallery-tiles">
     {photos.map(({src, label}, i) => (
-      <a class:list={['gallery-tile', { 'gallery-cover': !i }]} href={src} data-slide={i} aria-label={`Enlarge: ${label}`}>
+      <a class:list={['gallery-tile', { 'gallery-cover': !i }]} href={src} data-slide={i} aria-label={`${uk ? "Збільшити" : "Enlarge"}: ${label}`}>
         <img src={src} alt={label} width="520" height="400" loading={i ? 'lazy' : 'eager'} decoding="async" />
         <span>{label}</span>
       </a>
     ))}
   </div>
-  <dialog class="gallery-dialog" aria-label="Enlarged bark photos">
+  <dialog class="gallery-dialog" aria-label={uk ? "Збільшені фотографії кори" : "Enlarged bark photos"}>
     <div class="gallery-dialog-content">
-      <form method="dialog"><button class="secondary" autofocus>Close</button></form>
+      <form method="dialog"><button class="secondary" autofocus>{uk ? "Закрити" : "Close"}</button></form>
       <img data-full-photo alt="" />
       <div class="gallery-controls">
-        <button class="secondary" type="button" data-prev>Previous</button>
+        <button class="secondary" type="button" data-prev>{uk ? "Назад" : "Previous"}</button>
         <p data-caption aria-live="polite"></p>
-        <button class="secondary" type="button" data-next>Next</button>
+        <button class="secondary" type="button" data-next>{uk ? "Далі" : "Next"}</button>
       </div>
       {reference && <p class="gallery-reference">{reference}</p>}
     </div>

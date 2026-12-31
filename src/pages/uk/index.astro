@@ -13,7 +13,7 @@ const grades = [
   <p class="eyebrow">ВИРОБНИК СОСНОВОЇ КОРИ · ВЕЛИКИЙ ОПТ</p>
   <h1>Соснова кора оптом від виробника.</h1>
   <p class="lead">П’ять <a class="inline-link" href="#products">фракцій соснової кори</a> в мішках по 50 літрів. Формуємо змішані партії та запрошуємо оптових партнерів до довгострокової співпраці.</p>
-  <div class="actions"><a class="primary" href="#supply">Обговорити поставку</a><a class="secondary" href="#products">Переглянути фракції</a></div>
+  <div class="actions"><a class="primary" href="/uk/calculator/">Розрахувати партію</a><a class="secondary" href="/uk/catalog/">Переглянути каталог</a></div>
 </div><figure class="hero-collage">
   <div class="collage-grid">
     <div class="collage-tile collage-feature"><img src="/img/archive/truck-loading.webp" width="1150" height="863" alt="Мішки соснової кори під час завантаження фури" fetchpriority="high" decoding="async"/><span>Завантаження фури</span></div>
@@ -21,7 +21,7 @@ const grades = [
     <div class="collage-tile collage-truck"><img src="/img/works.jpg" width="640" height="853" alt="Вантажівка з мішками соснової кори" decoding="async"/><span>Відвантаження</span></div>
     <div class="collage-tile collage-bags"><img src="/img/archive/stacked-bags.webp" width="675" height="900" alt="Укладені мішки соснової кори" decoding="async"/><span>Фасована кора</span></div>
   </div>
-  <figcaption>Фото з архіву Forest Ukraine · склад, фасування та відвантаження. <a class="inline-link" href="/production/" hreflang="en">Як ми працюємо (EN)</a>.</figcaption>
+  <figcaption>Фото з архіву Forest Ukraine · склад, фасування та відвантаження. <a class="inline-link" href="/uk/production/">Як ми працюємо</a>.</figcaption>
 </figure></section>
 <div class="metrics"><div class="wrap metric-grid">
   <div><strong>5</strong><span>Фракцій кори</span></div><div><strong>50 л</strong><span>Стандартний мішок</span></div><div><strong>від 2 000</strong><span>Мішків у великій оптовій партії</span></div><div><strong>92–100 м³</strong><span>Орієнтовний об’єм фури</span></div>
@@ -30,14 +30,14 @@ const grades = [
   <p class="eyebrow">АСОРТИМЕНТ</p><h2>Оберіть потрібну фракцію.</h2>
   <p>Від дрібного відсіву до крупної кори. Пропонуємо великі оптові партії для виробників субстратів, розсадників, садових центрів і дистриб’юторів.</p>
   <p class="price-update" data-price-status role="status">Оновлюємо ціни…</p><button type="button" class="secondary" data-retry-prices hidden>Оновити ціни</button>
-  <div class="list">{grades.map(p => <a class="grade-row" href={'/catalog/'+p.id+'/'} hreflang="en"><strong>{p.name}</strong><span>{p.size}</span><span><strong data-price-grade={p.id}>—</strong> <small>/ мішок 50 л</small></span></a>)}</div>
-  <p>Гуртові ціни для внутрішнього ринку в гривнях за мішок 50 л, без доставки. <a class="inline-link" href="#supply">Зв’яжіться з нами</a>, щоб погодити поставку. Посилання на фракції відкривають англомовні описи з експортними цінами.</p>
+  <div class="list">{grades.map(p => <a class="grade-row" href={'/uk/catalog/'+p.id+'/'}><strong>{p.name}</strong><span>{p.size}</span><span><strong data-price-grade={p.id}>—</strong> <small>/ мішок 50 л</small></span></a>)}</div>
+  <p>Гуртові ціни для внутрішнього ринку в гривнях за мішок 50 л, без доставки. <a class="inline-link" href="#supply">Зв’яжіться з нами</a>, щоб погодити поставку. Розрахуйте вартість партії в <a class="inline-link" href="/uk/calculator/">калькуляторі</a>.</p>
 </section>
 <section class="band" id="supply"><div class="wrap split">
   <div><p class="eyebrow">ПОСТАЧАННЯ ТА СПІВПРАЦЯ</p><h2>Сплануймо вашу поставку.</h2>
   <p>Сортуємо, фасуємо й відвантажуємо кору в Дубровиці, Рівненська область. Працюємо з великими партіями від 2 000 мішків; склад партії, наявність та умови доставки погоджуємо індивідуально.</p>
   <p>Шукаємо нових оптових замовників для довгострокової співпраці в Україні та за кордоном.</p>
-  <div class="actions"><a class="primary" href="mailto:sales@forest.kh.ua?subject=Оптова%20закупівля%20соснової%20кори">Написати відділу продажу</a><a class="secondary" href="tel:+380508169738">Зателефонувати</a></div></div>
+  <div class="actions"><a class="primary" href="/uk/contacts/">Зв’язатися з нами</a><a class="secondary" href="tel:+380508169738">Зателефонувати</a></div></div>
   <ol><li><a class="inline-link" href="#products">Оберіть фракції</a> та орієнтовну кількість мішків.</li><li>Зв’яжіться з нами, щоб погодити ціни, наявність та умови поставки.</li><li>Погодимо завантаження й необхідні документи.</li></ol>
 </div></section>
 </Base>

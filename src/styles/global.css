@@ -34,3 +34,5 @@ body{margin:0;background:var(--paper);color:var(--ink)} a{color:inherit} a:hover
   .primary,.secondary { display:flex; width:100%; min-height:48px; }
   .reels-heading { width:100%; }
 }
+/* Ukrainian words can be longer than English at narrow breakpoints. */
+html[lang="uk"] :is(h1,h2,h3) { overflow-wrap: anywhere; hyphens: auto; }

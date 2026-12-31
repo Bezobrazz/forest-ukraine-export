@@ -1,0 +1,25 @@
+---
+const {locale='en', calculator=false}=Astro.props;
+const uk=locale==='uk';
+const prefix=uk?'/uk':'';
+---
+<section id="shipment-planning" class:list={['shipment-planning', calculator?'planning-compact':'wrap section']} aria-labelledby="planning-title">
+  <div>
+    <p class="eyebrow">{uk?'ПЛАНУВАННЯ ВІДВАНТАЖЕННЯ':'SHIPMENT PLANNING'}</p>
+    <h2 id="planning-title">{uk?'Сплануйте термін поставки.':'Plan your shipment window.'}</h2>
+    <p>{uk?'Термін відвантаження залежить від необхідних фракцій, обсягу партії та поточної черги.':'The shipment window depends on the grades, order volume and current loading queue.'}</p>
+    <p class="planning-note">{uk?'Онлайн-прогноз дати поки недоступний. Уточніть орієнтовний термін у відділі продажу.':'An online date estimate is not available yet. Please ask our sales team for the estimated shipment window.'}</p>
+    <p><strong>{uk?'Радимо залишити заявку навіть за тривалої черги.':'Send an inquiry even if the estimated wait is long.'}</strong> {uk?'Черга може змінитися, і з’явиться можливість відвантажити вашу партію раніше. Дату підтверджуємо окремо.':'The queue can change and an earlier loading slot may become available. We confirm dates separately.'}</p>
+    <div class="actions">
+      {!calculator&&<a class="primary" href={prefix+'/calculator/#load-builder'}>{uk?'Розрахувати партію':'Calculate your load'}</a>}
+      <a class={calculator?'primary':'secondary'} href={prefix+'/contacts/'}>{uk?'Залишити запит відділу продажу':'Contact sales with an inquiry'}</a>
+    </div>
+  </div>
+</section>
+<style>
+  .shipment-planning{scroll-margin-top:20px;}
+  .shipment-planning>div{border:1px solid var(--line);background:var(--soft);border-radius:5px;padding:clamp(18px,4vw,34px);}
+  .shipment-planning h2{font-size:clamp(1.55rem,3.3vw,2.6rem)}
+  .shipment-planning .planning-note{color:var(--muted);font-size:.92rem}
+  .planning-compact{margin-top:24px;}
+</style>
