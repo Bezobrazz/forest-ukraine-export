@@ -1,8 +1,9 @@
 ---
-const { exceptionOnly = false } = Astro.props;
+const { exceptionOnly = false, locale = "en" } = Astro.props;
+const uk = locale === "uk";
 ---
 <div class="price-information">
-  <p class="price-update" role="status" data-price-status data-price-exception-only={exceptionOnly ? '' : undefined} hidden={exceptionOnly}>Checking current export prices…</p>
-  <button type="button" class="textlink" data-retry-prices hidden>Retry price update</button>
-  <noscript><p class="price-update">Enable JavaScript to see current export prices.</p></noscript>
+  <p class="price-update" role="status" data-price-status data-price-exception-only={exceptionOnly ? '' : undefined} hidden={exceptionOnly}>{uk ? "Оновлюємо ціни…" : "Checking current export prices…"}</p>
+  <button type="button" class="textlink" data-retry-prices hidden>{uk ? "Оновити ціни" : "Retry price update"}</button>
+  <noscript><p class="price-update">{uk ? "Увімкніть JavaScript, щоб переглянути актуальні ціни." : "Enable JavaScript to see current export prices."}</p></noscript>
 </div>

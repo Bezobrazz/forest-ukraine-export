@@ -1,0 +1,68 @@
+---
+import Base from '../../layouts/Base.astro';
+const grades = [
+  {id:'screenings-1', name:'Відсів 1', size:'0,3–0,5 см'},
+  {id:'screenings-2', name:'Відсів 2', size:'0,5–1 см'},
+  {id:'fine', name:'Дрібна', size:'1–3 см'},
+  {id:'medium', name:'Середня', size:'3–6 см'},
+  {id:'coarse', name:'Крупна', size:'7–15 см'},
+];
+---
+<Base locale="uk" title="Соснова кора оптом від виробника" description="Соснова кора п’яти фракцій у мішках 50 л. Великі оптові партії з виробництва в Дубровиці, Рівненська область.">
+<section class="wrap hero"><div>
+  <p class="eyebrow">ВИРОБНИК СОСНОВОЇ КОРИ · ВЕЛИКИЙ ОПТ</p>
+  <h1>Соснова кора оптом від виробника.</h1>
+  <p class="lead">П’ять <a class="inline-link" href="#products">фракцій соснової кори</a> в мішках по 50 літрів. Формуємо змішані партії та запрошуємо оптових партнерів до довгострокової співпраці.</p>
+  <div class="actions"><a class="primary" href="/uk/calculator/">Розрахувати партію</a><a class="secondary" href="/uk/catalog/">Переглянути каталог</a></div>
+</div><figure class="hero-collage">
+  <div class="collage-grid">
+    <div class="collage-tile collage-feature"><img src="/img/archive/truck-loading.webp" width="1150" height="863" alt="Мішки соснової кори під час завантаження фури" fetchpriority="high" decoding="async"/><span>Завантаження фури</span></div>
+    <div class="collage-tile collage-warehouse"><img src="/img/archive/warehouse-stacks.webp" width="900" height="675" alt="Склад із партіями фасованої соснової кори" decoding="async"/><span>Склад</span></div>
+    <div class="collage-tile collage-truck"><img src="/img/works.jpg" width="640" height="853" alt="Вантажівка з мішками соснової кори" decoding="async"/><span>Відвантаження</span></div>
+    <div class="collage-tile collage-bags"><img src="/img/archive/stacked-bags.webp" width="675" height="900" alt="Укладені мішки соснової кори" decoding="async"/><span>Фасована кора</span></div>
+  </div>
+  <figcaption>Фото з архіву Forest Ukraine · склад, фасування та відвантаження. <a class="inline-link" href="/uk/production/">Як ми працюємо</a>.</figcaption>
+</figure></section>
+<div class="metrics"><div class="wrap metric-grid">
+  <div><strong>5</strong><span>Фракцій кори</span></div><div><strong>50 л</strong><span>Стандартний мішок</span></div><div><strong>від 2 000</strong><span>Мішків у великій оптовій партії</span></div><div><strong>92–100 м³</strong><span>Орієнтовний об’єм фури</span></div>
+</div></div>
+<section class="wrap section" id="products">
+  <p class="eyebrow">АСОРТИМЕНТ</p><h2>Оберіть потрібну фракцію.</h2>
+  <p>Від дрібного відсіву до крупної кори. Пропонуємо великі оптові партії для виробників субстратів, розсадників, садових центрів і дистриб’юторів.</p>
+  <p class="price-update" data-price-status role="status">Оновлюємо ціни…</p><button type="button" class="secondary" data-retry-prices hidden>Оновити ціни</button>
+  <div class="list">{grades.map(p => <a class="grade-row" href={'/uk/catalog/'+p.id+'/'}><strong>{p.name}</strong><span>{p.size}</span><span><strong data-price-grade={p.id}>—</strong> <small>/ мішок 50 л</small></span></a>)}</div>
+  <p>Гуртові ціни для внутрішнього ринку в гривнях за мішок 50 л, без доставки. <a class="inline-link" href="#supply">Зв’яжіться з нами</a>, щоб погодити поставку. Розрахуйте вартість партії в <a class="inline-link" href="/uk/calculator/">калькуляторі</a>.</p>
+</section>
+<section class="band" id="supply"><div class="wrap split">
+  <div><p class="eyebrow">ПОСТАЧАННЯ ТА СПІВПРАЦЯ</p><h2>Сплануймо вашу поставку.</h2>
+  <p>Сортуємо, фасуємо й відвантажуємо кору в Дубровиці, Рівненська область. Працюємо з великими партіями від 2 000 мішків; склад партії, наявність та умови доставки погоджуємо індивідуально.</p>
+  <p>Шукаємо нових оптових замовників для довгострокової співпраці в Україні та за кордоном.</p>
+  <div class="actions"><a class="primary" href="/uk/contacts/">Зв’язатися з нами</a><a class="secondary" href="tel:+380508169738">Зателефонувати</a></div></div>
+  <ol><li><a class="inline-link" href="#products">Оберіть фракції</a> та орієнтовну кількість мішків.</li><li>Зв’яжіться з нами, щоб погодити ціни, наявність та умови поставки.</li><li>Погодимо завантаження й необхідні документи.</li></ol>
+</div></section>
+</Base>
+<style>
+
+  .hero-collage { min-width: 0; margin: 0; }
+  .collage-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+  .collage-tile { position: relative; overflow: hidden; border-radius: 5px; isolation: isolate; background: var(--soft); aspect-ratio: 1.1; }
+  .collage-feature { grid-column: 1/-1; aspect-ratio: 16/10; }
+  .collage-tile img { display: block; width:100%; height:100%; aspect-ratio: auto; object-fit: cover; border-radius:0; }
+  .collage-feature img { object-position: center 56%; }
+  .collage-warehouse img { object-position: 68% 50%; }
+  .collage-truck img { object-position:center 25%; }
+  .collage-bags img { object-position:center 40%; }
+  .collage-tile::after { content:''; position:absolute; inset:45% 0 0; background:linear-gradient(transparent,rgba(15,24,17,.66)); pointer-events:none; }
+  .collage-tile span { position:absolute; z-index:1; bottom:8px; left:9px; right:5px; font-size:clamp(.68rem,1.3vw,.85rem); font-weight:750; color:white; line-height:1.2; }
+  .collage-feature span { font-size:1rem; bottom:12px; left:13px; }
+  .hero-collage figcaption { margin-top:4px; }
+  @media(max-width:720px){ .collage-grid { gap:6px; } .collage-feature{aspect-ratio: 16/9;} .collage-tile:not(.collage-feature) { aspect-ratio:1; } }
+
+  #products { scroll-margin-top:20px; }
+  .price-update { color:var(--muted); font-size:.875rem; }
+  .price-update[data-error="true"] { color:#783d12; }
+  #products .grade-row { grid-template-columns:minmax(0,1.15fr) minmax(0,.8fr) minmax(0,1.1fr); }
+  #products [data-price-grade] { font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .hero h1 { overflow-wrap:normal; font-size:clamp(2.5rem,5.8vw,5rem); }
+  @media(max-width:720px){ .hero h1 { font-size:clamp(2.45rem,9vw,3.7rem); } .metric-grid strong { font-size:1.4rem; } }
+</style>

@@ -9,10 +9,13 @@ let pending:Promise<void>|null=null;
 let lastKnown:PriceSnapshot|null=null;
 let lastAttempt=0;
 let started=false;
-const key='forest-export-last-prices-v1';
+const domestic=typeof document!=='undefined'&&document.documentElement.lang==='uk';
+// Values are minor currency units (копійки or euro cents); caches must never cross markets.
+const key=domestic?'forest-domestic-last-prices-v1':'forest-export-last-prices-v1';
+const endpoint=domestic?'/api/domestic-prices/':'/api/prices/';
 const listeners=new Set<(state:PriceState)=>void>();
-const timeFormat=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-export function formatPriceUpdate(at:string){return timeFormat.format(new Date(at))+' Kyiv time';}
+const timeFormat=new Intl.DateTimeFormat(domestic?'uk-UA':'en-GB',{timeZone:'Europe/Kyiv',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+export function formatPriceUpdate(at:string){return timeFormat.format(new Date(at))+(domestic?' (Київ)':' Kyiv time');}
 export function subscribePrices(listener:(state:PriceState)=>void){listeners.add(listener);listener(state);return ()=>listeners.delete(listener);}
 function publish(next:PriceState){state=next;listeners.forEach(listener=>listener(state));}
 function remember(snapshot:PriceSnapshot){
@@ -35,7 +38,7 @@ export function refreshPrices(){
  publish(previous?{kind:'ready',snapshot:previous,refreshing:true}:{kind:'loading'});
  pending=(async()=>{
   try{
-   const response=await fetch('/api/prices/',{cache:'no-store',signal:AbortSignal.timeout(25000),headers:{Accept:'application/json'}});
+   const response=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(25000),headers:{Accept:'application/json'}});
    if(!response.ok)throw new Error('price_request_failed');
    const payload=await response.json();
    const snapshot=validateSnapshot(payload);
