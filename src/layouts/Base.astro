@@ -1,15 +1,34 @@
 ---
 import '../styles/global.css';
-const {title, description}=Astro.props;
+const {title, description, locale = 'en'} = Astro.props;
+const uk = locale === 'uk';
+const home = uk ? '/uk/' : '/';
+const nav = uk ? [{href:'/uk/#products',label:'Каталог'},{href:'/calculator/',label:'Калькулятор (EN)'},{href:'/production/',label:'Виробництво (EN)'},{href:'/export/',label:'Експорт (EN)'},{href:'/contacts/',label:'Контакти (EN)'}] : [{href:'/catalog/',label:'Catalogue'},{href:'/calculator/',label:'Calculator'},{href:'/production/',label:'Production'},{href:'/export/',label:'Export'},{href:'/contacts/',label:'Contacts'}];
 ---
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
 <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><meta name="robots" content="noindex,nofollow" /><meta name="description" content={description} /><title>{title} | Forest Ukraine</title><link rel="icon" href="/mark.svg" type="image/svg+xml" /></head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="wrap head"><a class="brand" href="/"><img src="/mark.svg" alt="" width="36" height="36" /><span>FOREST <small>UKRAINE</small></span></a><nav aria-label="Main navigation"><a href="/catalog/">Catalogue</a><a href="/calculator/">Calculator</a><a href="/production/">Production</a><a href="/export/">Export</a><a href="/contacts/">Contacts</a></nav><span class="lang" aria-label="Language: English">EN</span></header>
+<a class="skip" href="#main">{uk ? "До основного вмісту" : "Skip to content"}</a>
+<header class="wrap head">
+  <a class="brand" href={home}><img src="/mark.svg" alt="" width="36" height="36" /><span>FOREST <small>UKRAINE</small></span></a>
+  <nav class="main-nav" aria-label={uk ? 'Основна навігація' : 'Main navigation'}>{nav.map(link => <a href={link.href}>{link.label}</a>)}</nav>
+  <div class="language-switch" role="group" aria-label={uk ? 'Мова сайту' : 'Website language'}>
+    <a href={uk ? '/' : Astro.url.pathname} lang="en" hreflang="en" aria-label="English" aria-current={!uk ? 'true' : undefined} class:list={['language-option', !uk && 'selected']}><svg width="23" height="15" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="8"/></svg><span>EN</span></a>
+    <a href="/uk/" lang="uk" hreflang="uk" aria-label="Українська" aria-current={uk ? 'page' : undefined} class:list={['language-option', uk && 'selected']}><svg width="23" height="15" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="20" fill="#0057B7"/><rect y="20" width="60" height="20" fill="#FFDD00"/></svg><span>UA</span></a>
+  </div>
+</header>
 <main id="main"><slot /></main>
-<footer><div class="wrap footer"><div><a class="brand" href="/"><img src="/mark.svg" alt="" width="36" height="36" />FOREST UKRAINE</a><p>Pine bark producer · Dubrovytsia, Rivne Oblast, Ukraine</p></div><div><a href="/catalog/">Explore grades</a><a href="/calculator/">Calculate a load</a><a href="/production/">Production and loading</a><a href="/export/">Export and documentation</a><a href="/contacts/">Contacts and location</a></div><div><p>Export wholesale</p><p>Current markets: Moldova and Slovakia</p><p><a href="/contacts/">Long-term wholesale partnerships</a></p></div></div></footer>
+<footer><div class="wrap footer"><div><a class="brand" href={home}><img src="/mark.svg" alt="" width="36" height="36" />FOREST UKRAINE</a><p>{uk ? 'Виробник соснової кори · Дубровиця, Рівненська область, Україна' : 'Pine bark producer · Dubrovytsia, Rivne Oblast, Ukraine'}</p></div><div>{nav.map(link=><a href={link.href}>{link.label}</a>)}</div><div><p>{uk ? 'Великі оптові поставки' : 'Export wholesale'}</p><p>{uk ? 'Експорт: Молдова та Словаччина' : 'Current markets: Moldova and Slovakia'}</p><p><a href="/contacts/">{uk ? 'Довгострокова оптова співпраця (EN)' : 'Long-term wholesale partnerships'}</a></p></div></div></footer>
+<style>
+  .language-switch { display:flex; flex:0 0 auto; gap:4px; align-items:center; }
+  .language-option { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:42px; min-width:66px; padding:5px 7px; border:1px solid transparent; border-radius:4px; font-size:.82rem; font-weight:700; white-space:nowrap; text-decoration:none; }
+  .language-option svg { flex:none; border-radius:2px; box-shadow:0 0 0 1px #17251a1a; }
+  .language-option.selected { border-color:var(--line); background:var(--soft); }
+  .language-option:hover { background:var(--soft); text-decoration:none; }
+  @media(max-width:1000px){ .head{flex-wrap:wrap;padding-block:12px;gap:8px 16px} .head .main-nav{order:3;width:100%;padding-top:5px;justify-content:space-between;flex-wrap:wrap;gap:9px 18px} }
+  @media(max-width:400px){ .language-option{min-width:54px;padding:4px;gap:4px;font-size:.75rem}.language-option svg{width:20px;height:13px}.head{gap:8px} }
+</style>
 <script>
   import { subscribePrices, refreshPrices, startDailyRefresh, formatPriceUpdate } from '../lib/live-prices';
   import { unit } from '../lib/catalog';
