@@ -10,7 +10,7 @@ import {productsUk as products} from '../../lib/catalog-uk';
 <p class="eyebrow">ОПТОВА ПАРТІЯ · РОЗРАХУНОК ВАРТОСТІ</p><h1>Сформуйте вашу партію.</h1><p class="lead">Вкажіть кількість мішків кожної фракції. Перегляньте розміри та фото в <a class="inline-link" href="/uk/catalog/">каталозі соснової кори</a>. Фура 92–100 м³ вміщує орієнтовно 2 000 мішків. Мінімальна оптова партія — 2 000 мішків.</p>
 <div class="calcgrid" id="load-builder">
 <div><div class="list" aria-label="Кількість мішків кори">{products.map(p=><div class="calcrow" data-row data-id={p.id}><div class="calc-grade-info"><label for={p.id}><strong>{p.name}</strong><span>{p.size} · <span data-price-grade={p.id}>—</span> / мішок</span></label><a class="inline-link grade-spec-link" href={'/uk/catalog/'+p.id+'/'} aria-label={'Характеристики: '+p.name}>Фракція →</a></div><input id={p.id} type="number" min="0" max="99999" step="1" inputmode="numeric" value="0" aria-label={p.name+' · мішків'}/><output class="line" for={p.id}>—</output></div>)}</div><button type="button" class="textlink" id="example">Приклад на 2 000 мішків</button></div>
-<aside class="totals"><p><strong>Валюта: UAH · гривня</strong></p><PriceUpdate locale="uk" /><p id="rate">Рекомендовані ціни для внутрішнього ринку, без доставки.</p><div aria-live="polite"><p class="eyebrow">ВАРТІСТЬ ЗІ СКЛАДУ</p><output id="total">—</output><p id="price-warning" class="warning" hidden></p><p id="bag-count">0 мішків · без доставки</p><p id="mix" class="warning" hidden></p></div><ShipmentEstimate locale="uk" /><button type="button" id="open-inquiry" class="primary" disabled>Обговорити поставку</button></aside>
+<aside class="totals"><p><strong>Валюта: UAH · гривня</strong></p><PriceUpdate locale="uk" /><p id="rate">Рекомендовані ціни для внутрішнього ринку, без доставки.</p><div aria-live="polite"><p class="eyebrow">ВАРТІСТЬ ЗІ СКЛАДУ</p><output id="total">—</output><p id="price-warning" class="warning" hidden></p><p id="bag-count">0 мішків · без доставки</p><p id="mix" class="warning" hidden></p></div><section class="cost-breakdown" id="cost-breakdown" hidden aria-labelledby="cost-breakdown-title"><p class="eyebrow" id="cost-breakdown-title">ВАРТІСТЬ ЗА ФРАКЦІЯМИ</p><ul id="cost-breakdown-lines"></ul></section><ShipmentEstimate locale="uk" /><button type="button" id="open-inquiry" class="primary" disabled>Обговорити поставку</button></aside>
 </div>
 <p class="related-note">Розрахунок включає лише вартість товару зі складу. Перегляньте <a class="inline-link" href="/uk/production/#warehouse-pickup">умови відвантаження</a> та <a class="inline-link" href="/uk/#supply">умови співпраці</a> перед організацією доставки.</p>
 <ShipmentPlanning locale="uk" calculator />
@@ -41,6 +41,16 @@ function render(){
  const {d,q,available}=calculate();
  rows.forEach((r,i)=>{const line=d[i];r.querySelector('output')!.textContent=line.cents===null?'—':unit(line.bags*line.cents);});
  byId('total').textContent=available?unit(q.cents):'—';
+ const selectedLines=d.filter(x=>x.bags>0);
+ const breakdown=byId('cost-breakdown-lines');
+ byId('cost-breakdown').hidden=!selectedLines.length;
+ breakdown.replaceChildren(...selectedLines.map(line=>{
+  const li=document.createElement('li'), info=document.createElement('span'), title=document.createElement('strong'), qty=document.createElement('small'), sum=document.createElement('strong');
+  title.textContent=rows.find(row=>row.dataset.id===line.id)!.querySelector('strong')!.textContent;
+  qty.textContent=line.bags.toLocaleString('uk-UA')+' мішків' +(line.cents===null?'':' × '+unit(line.cents));
+  info.append(title,qty);sum.className='breakdown-sum';sum.textContent=line.cents===null?'—':unit(line.bags*line.cents);li.append(info,sum);return li;
+ }));
+
  byId('bag-count').textContent=q.bags.toLocaleString('uk-UA')+' мішків · без доставки';
  const stale=priceState.kind==='ready'&&priceState.snapshot.stale;
  byId('price-warning').hidden=available&&!stale;
@@ -75,6 +85,15 @@ byId('inquiry-form').addEventListener('submit',e=>{
 subscribePrices(state=>{priceState=state;render();});
 </script>
 <style>
+ .cost-breakdown {margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);}
+ .cost-breakdown .eyebrow {font-size:.74rem;margin-bottom:7px;}
+ .cost-breakdown ul {list-style:none;padding:0;margin:0;}
+ .cost-breakdown li {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line);}
+ .cost-breakdown li:last-child {border-bottom:0;}
+ .cost-breakdown li strong {display:block;font-size:.9rem;font-weight:700;overflow-wrap:anywhere;}
+ .cost-breakdown li small {display:block;font-size:.78rem;color:var(--muted);}
+ .cost-breakdown .breakdown-sum {text-align:right;font-variant-numeric:tabular-nums;}
+
  .selected-grade { background: var(--soft); }
  .calc-grade-info label span [data-price-grade] { display: inline; }
  .calcrow .line { overflow-wrap: anywhere; }
