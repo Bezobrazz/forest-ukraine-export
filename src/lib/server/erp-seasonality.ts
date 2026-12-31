@@ -1,6 +1,6 @@
 const barkIds=new Set([19,20,21,22,23]);
 export type Level=0|1|2|3|4|null;
-export type Seasonality={from:string;to:string;updatedAt:string;months:{month:number;level:Level}[]};
+export type Seasonality={from:string;to:string;updatedAt:string;months:{month:number;level:Level;source:"history"|"guide"}[]};
 const kyivDate=(d:Date)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
 const iso=(d:Date)=>d.toISOString().slice(0,10);
 export function historyWindow(now:Date){
@@ -25,7 +25,9 @@ export function summarizeHistory(payload:unknown,now:Date):Seasonality{
     }
   }
   const max=Math.max(0,...totals.map(n=>n??0));
-  return {from,to,updatedAt:now.toISOString(),months:totals.map((n,i)=>({month:i+1,level:n===null?null:n===0||max===0?0:Math.min(4,Math.ceil(5*n/max)-1) as Level}))};
+  // Owner-supplied qualitative seasonal guidance, used only where records are absent.
+  const guide:Record<number,Level>={1:0,2:2,3:3,4:3,12:0};
+  return {from,to,updatedAt:now.toISOString(),months:totals.map((n,i)=>({month:i+1,level:n===null?(guide[i+1]??0):n===0||max===0?0:Math.min(4,Math.ceil(5*n/max)-1) as Level,source:n===null?"guide":"history"}))};
 }
 export async function fetchSeasonality(token:string|undefined,now=new Date()):Promise<Seasonality>{
   if(!token)throw Error('missing_erp_key');
