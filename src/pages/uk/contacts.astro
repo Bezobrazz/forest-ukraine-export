@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+const city = 'Dubrovytsia, Rivne Oblast, Ukraine';
+const mapEmbed = 'https://maps.google.com/maps?q=' + encodeURIComponent(city) + '&z=12&output=embed';
+const mapsLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(city);
+---
+<Base locale="uk" title="Контакти й розташування виробництва" description="Зв’яжіться з Forest Ukraine щодо великого опту соснової кори. Виробництво у Дубровиці, Рівненська область.">
+  <section class="wrap section contacts-intro">
+    <p class="eyebrow">ВІДДІЛ ПРОДАЖУ · ОПТОВА СПІВПРАЦЯ</p>
+    <h1>Обговорімо довгострокову співпрацю.</h1>
+    <p class="lead">Працюємо з великими оптовими покупцями в Україні та експортуємо соснову кору до Молдови й Словаччини. Запрошуємо виробників субстратів, розсадники, дистриб’юторів і садові центри до довгострокової співпраці.</p>
+    <div class="contact-grid">
+      <article class="contact-panel">
+        <h2>Відділ продажу</h2>
+        <p>В’ячеслав · відділ продажу</p>
+        <dl class="contact-details">
+          <dt>Телефон</dt><dd><a href="tel:+380508169738">+380 (50) 816 97 38</a></dd>
+          <dt>Електронна пошта</dt><dd><a href="mailto:sales@forest.kh.ua">sales@forest.kh.ua</a></dd>
+          <dt>Instagram</dt><dd><a href="https://www.instagram.com/forest.kh.ua/" target="_blank" rel="noopener noreferrer">@forest.kh.ua ↗</a></dd>
+        </dl>
+        <p>Для гуртового запиту повідомте потрібні фракції, орієнтовний обсяг, регіон доставки та бажану дату відвантаження.</p>
+        <div class="actions"><a class="primary" href="mailto:sales@forest.kh.ua?subject=Оптова%20закупівля%20соснової%20кори">Написати відділу продажу</a><a class="secondary" href="/uk/calculator/">Розрахувати партію</a></div>
+      </article>
+      <article class="contact-panel location-panel" id="production-location">
+        <h2>Виробництво й відвантаження</h2>
+        <address><strong>Дубровиця</strong><br />Рівненська область, Україна</address>
+        <div class="map-frame"><iframe title="Місто Дубровиця, Рівненська область, Україна" src={mapEmbed} width="600" height="380" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+        <div class="actions"><a class="secondary" href={mapsLink} target="_blank" rel="noopener noreferrer">Дубровиця на Google Maps ↗</a></div>
+        <p class="access-note">Зв’яжіться з відділом продажу, щоб погодити відвантаження та деталі доступу перед поїздкою. <a class="inline-link" href="/uk/production/#warehouse-pickup">Умови відвантаження</a>.</p>
+      </article>
+    </div>
+    <p class="related-note">Оберіть потрібні <a class="inline-link" href="/uk/catalog/">фракції соснової кори</a> та перегляньте <a class="inline-link" href="/uk/#supply">умови співпраці</a> перед зверненням.</p>
+  </section>
+</Base>
+<style>
+  .contacts-intro h1 { max-width: 850px; }
+  .contact-grid { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr); gap:clamp(15px,3vw,32px); align-items:stretch; }
+  .contact-panel { min-width:0; border:1px solid var(--line); border-radius:5px; padding:clamp(16px,3vw,28px); background:white; }
+  @media(min-width:721px){ .contact-panel{display:flex;flex-direction:column;} .contact-panel:not(.location-panel) .actions{margin-top:auto;} .location-panel .access-note{margin-bottom:0;} }
+  .contact-panel h2 { font-size:clamp(1.55rem,3vw,2.3rem); letter-spacing:-.035em; }
+  .contact-details { margin-block:24px; }
+  .contact-details dt { color:var(--muted); font-size:.85rem; font-weight:700; margin-top:16px; }
+  .contact-details dd { margin:2px 0 0; font-weight:750; font-size:clamp(1rem,2vw,1.2rem); overflow-wrap:anywhere; }
+  .contact-details a { color:var(--green); text-decoration:underline; text-underline-offset:3px; }
+  address { font-style:normal; line-height:1.55; margin-bottom:16px; }
+  .map-frame { overflow:hidden; border:1px solid var(--line); border-radius:4px; background:var(--soft); }
+  .map-frame iframe { display:block; width:100%; height:clamp(280px,40vw,380px); border:0; }
+  .access-note { font-size:.875rem; color:var(--muted); margin:12px 0; }
+  #production-location { scroll-margin-top:20px; }
+  @media(max-width:720px){ .contact-grid{grid-template-columns:minmax(0,1fr);} .contact-panel .actions {align-items:flex-start;} .contact-panel .primary,.contact-panel .secondary{width:100%;min-height:48px;} }
+</style>

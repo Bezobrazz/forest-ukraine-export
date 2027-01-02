@@ -1,0 +1,49 @@
+---
+import PriceUpdate from '../../../components/PriceUpdate.astro';
+import Base from '../../../layouts/Base.astro';
+import GradeGallery from '../../../components/GradeGallery.astro';
+import { galleriesUk as galleries } from '../../../lib/grade-gallery-uk';
+import { productsUk as products } from '../../../lib/catalog-uk';
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { grade: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const title = p.name + ' соснової кори оптом · ' + p.size;
+const description = p.description + ' Мішки 50 л, замовлення від 2 000 мішків. Ціна для внутрішнього ринку в гривнях; без доставки.';
+const calculator = '/uk/calculator/?grade=' + p.id + '#load-builder';
+const otherGrades = products.filter(grade => grade.id !== p.id);
+const gallery = galleries[p.id];
+---
+<Base locale="uk" title={title} description={description}>
+  <section class="wrap section">
+    <nav class="breadcrumbs" aria-label="Навігаційний шлях"><a class="inline-link" href="/uk/">Головна</a><span aria-hidden="true">/</span><a class="inline-link" href="/uk/catalog/">Каталог</a><span aria-hidden="true">/</span><span aria-current="page">{p.name}</span></nav>
+    <div class="split detail">
+      <div>
+        <p class="eyebrow">СОРТОВАНА СОСНОВА КОРА</p>
+        <h1>{p.name}</h1>
+        <p class="lead">{p.description}</p>
+        <dl>
+          <dt>Розмір фракції</dt>
+          <dd>{p.size}</dd>
+          <dt>Стандартне пакування</dt>
+          <dd>Мішок 50 л · <a class="inline-link" href="/uk/production/#sorting-and-packing">сортування та фасування</a></dd>
+          <dt>Ціна зі складу</dt>
+          <dd><strong data-price-grade={p.id}>—</strong> за мішок 50 л<PriceUpdate locale="uk" /></dd>
+          <dt>Відвантаження</dt>
+          <dd><a class="inline-link" href="/uk/production/#warehouse-pickup">Склад у Дубровиці</a>, Рівненська область · без доставки</dd>
+        </dl>
+        <div class="actions"><a class="primary" href={calculator}>Розрахувати партію</a><a class="secondary" href="/uk/catalog/">Порівняти фракції</a></div>
+      </div>
+      <GradeGallery {...gallery} locale="uk" />
+    </div>
+    <section class="related-grades" aria-labelledby="related-grades-title">
+      <h2 id="related-grades-title">Доповніть вашу партію.</h2>
+      <p>Поєднуйте необхідні фракції і розрахуйте вартість партії в нашому <a class="inline-link" href={calculator}>калькуляторі</a>.</p>
+      <ul class="related-grid">
+        {otherGrades.map(grade => <li><a href={'/uk/catalog/'+grade.id+'/'}><strong>{grade.name}</strong><span>{grade.size}</span><span class="textlink">Переглянути →</span></a></li>)}
+      </ul>
+      <p class="related-note">Плануєте відвантаження? Перегляньте <a class="inline-link" href="/uk/#supply">умови співпраці</a> або дізнайтеся про <a class="inline-link" href="/uk/production/">виробництво й завантаження</a>.</p>
+    </section>
+  </section>
+</Base>
+

@@ -1,0 +1,49 @@
+---
+import PriceUpdate from '../../components/PriceUpdate.astro';
+import Base from '../../layouts/Base.astro';
+import GradeGallery from '../../components/GradeGallery.astro';
+import { galleries } from '../../lib/grade-gallery';
+import { products } from '../../lib/catalog';
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { grade: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const title = p.name + ' pine bark wholesale · ' + p.size;
+const description = p.description + ' 50 L bags, wholesale from 2,000 bags per order. Export price in EUR; transport excluded.';
+const calculator = '/calculator/?grade=' + p.id + '#load-builder';
+const otherGrades = products.filter(grade => grade.id !== p.id);
+const gallery = galleries[p.id];
+---
+<Base title={title} description={description}>
+  <section class="wrap section">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a class="inline-link" href="/">Home</a><span aria-hidden="true">/</span><a class="inline-link" href="/catalog/">Catalogue</a><span aria-hidden="true">/</span><span aria-current="page">{p.name}</span></nav>
+    <div class="split detail">
+      <div>
+        <p class="eyebrow">SORTED PINE BARK</p>
+        <h1>{p.name}</h1>
+        <p class="lead">{p.description}</p>
+        <dl>
+          <dt>Grade size</dt>
+          <dd>{p.size} ({p.cm})</dd>
+          <dt>Standard packaging</dt>
+          <dd>50 L bag · <a class="inline-link" href="/production/#sorting-and-packing">sorting and packing</a></dd>
+          <dt>Warehouse price</dt>
+          <dd><strong data-price-grade={p.id}>—</strong> per 50 L bag<PriceUpdate /></dd>
+          <dt>Collection</dt>
+          <dd><a class="inline-link" href="/production/#warehouse-pickup">Warehouse in Dubrovytsia</a>, Rivne Oblast, Ukraine · transport excluded</dd>
+        </dl>
+        <div class="actions"><a class="primary" href={calculator}>Calculate with {p.name}</a><a class="secondary" href="/catalog/">Compare grades</a></div>
+      </div>
+      <GradeGallery {...gallery} />
+    </div>
+    <section class="related-grades" aria-labelledby="related-grades-title">
+      <h2 id="related-grades-title">Complete your mixed truckload.</h2>
+      <p>No single grade can exceed 60% of the bags. Combine {p.name} with other grades and check the mix in our <a class="inline-link" href={calculator}>truckload calculator</a>.</p>
+      <ul class="related-grid">
+        {otherGrades.map(grade => <li><a href={'/catalog/'+grade.id+'/'}><strong>{grade.name}</strong><span>{grade.size}</span><span class="textlink">View grade →</span></a></li>)}
+      </ul>
+      <p class="related-note">Planning collection? Read our <a class="inline-link" href="/#supply">supply terms</a> or see <a class="inline-link" href="/production/">production and loading</a>.</p>
+    </section>
+  </section>
+</Base>
+

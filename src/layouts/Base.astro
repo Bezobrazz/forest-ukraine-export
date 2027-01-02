@@ -1,0 +1,84 @@
+---
+import '../styles/global.css';
+import { alternates, indexable, languagePaths, siteUrl } from '../lib/seo';
+const {title, description, locale = 'en'} = Astro.props;
+const uk = locale === 'uk';
+const home = uk ? '/uk/' : '/';
+const { en: enPath, uk: ukPath } = languagePaths(Astro.url.pathname);
+const canonical = siteUrl(uk ? ukPath : enPath);
+const languageAlternates = alternates(Astro.url.pathname);
+const pageTitle = title + ' | Pine Bark Ukraine';
+const nav = uk ? [{href:'/uk/catalog/',label:'Каталог'},{href:'/uk/calculator/',label:'Калькулятор'},{href:'/uk/production/',label:'Виробництво'},{href:'/uk/export/',label:'Експорт'},{href:'/uk/contacts/',label:'Контакти'}] : [{href:'/catalog/',label:'Catalogue'},{href:'/calculator/',label:'Calculator'},{href:'/production/',label:'Production'},{href:'/export/',label:'Export'},{href:'/contacts/',label:'Contacts'}];
+---
+<!doctype html>
+<html lang={locale}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <meta name="robots" content={indexable ? 'index,follow' : 'noindex,nofollow'} />
+  <meta name="description" content={description} />
+  <title>{pageTitle}</title>
+  <link rel="canonical" href={canonical} />
+  {languageAlternates.map(alt => <link rel="alternate" hreflang={alt.lang} href={alt.href} />)}
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Pine Bark Ukraine" />
+  <meta property="og:title" content={pageTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:locale" content={uk ? 'uk_UA' : 'en_GB'} />
+  <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+</head>
+<body>
+<a class="skip" href="#main">{uk ? "До основного вмісту" : "Skip to content"}</a>
+<header class="wrap head">
+  <a class="brand" href={home}><img src="/mark.svg" alt="" width="36" height="36" /><span>PINE BARK <small>UKRAINE</small></span></a>
+  <nav class="main-nav" aria-label={uk ? 'Основна навігація' : 'Main navigation'}>{nav.map(link => <a href={link.href}>{link.label}</a>)}</nav>
+  <div class="language-switch">
+    <label class="sr-only" for="language-select">{uk ? 'Мова сайту' : 'Website language'}</label>
+    <select id="language-select" aria-label={uk ? 'Мова сайту' : 'Website language'}>
+      <option value={enPath} selected={!uk} lang="en" aria-label="English">🇬🇧 EN</option>
+      <option value={ukPath} selected={uk} lang="uk" aria-label="Українська">🇺🇦 UA</option>
+    </select>
+    <noscript><a href={enPath} hreflang="en">🇬🇧 EN</a> <a href={ukPath} hreflang="uk">🇺🇦 UA</a></noscript>
+  </div>
+</header>
+<main id="main"><slot /></main>
+<footer><div class="wrap footer"><div><a class="brand" href={home}><img src="/mark.svg" alt="" width="36" height="36" />FOREST UKRAINE</a><p>{uk ? 'Виробник соснової кори · Дубровиця, Рівненська область, Україна' : 'Pine bark producer · Dubrovytsia, Rivne Oblast, Ukraine'}</p></div><div>{nav.map(link=><a href={link.href}>{link.label}</a>)}</div><div><p>{uk ? 'Великі оптові поставки' : 'Export wholesale'}</p><p>{uk ? 'Експорт: Молдова та Словаччина' : 'Current markets: Moldova and Slovakia'}</p><p><a href={uk ? "/uk/contacts/" : "/contacts/"}>{uk ? 'Довгострокова оптова співпраця' : 'Long-term wholesale partnerships'}</a></p><p class="footer-languages" aria-label={uk ? 'Мови сайту' : 'Website languages'}><a href={enPath} hreflang="en" lang="en">English</a> · <a href={ukPath} hreflang="uk-UA" lang="uk">Українська</a></p></div></div></footer>
+<style>
+  .language-switch { flex:0 0 auto; min-width:0; }
+  .language-switch select { padding:6px 26px 6px 10px; width:auto; min-height:42px; max-width:150px; font-size:.85rem; font-weight:700; background:var(--paper); border:1px solid var(--line); border-radius:4px; }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  @media(max-width:1050px){ .head{flex-wrap:wrap;padding-block:12px;gap:8px 16px} .head .main-nav{order:3;width:100%;padding-top:5px;justify-content:space-between;flex-wrap:wrap;gap:9px 18px} }
+  @media(max-width:400px){ .language-switch select{max-width:135px;font-size:.8rem;padding:6px 20px 6px 6px} .head{gap:8px} }
+</style>
+<script>
+  import { subscribePrices, refreshPrices, startDailyRefresh, formatPriceUpdate } from '../lib/live-prices';
+  import { unit } from '../lib/catalog';
+  document.querySelector<HTMLSelectElement>("#language-select")?.addEventListener("change", event => { const select=event.currentTarget as HTMLSelectElement; if(select.value) location.assign(select.value+location.search+location.hash); });
+  const domestic = document.documentElement.lang === 'uk';
+  const uah = new Intl.NumberFormat('uk-UA',{style:'currency',currency:'UAH',minimumFractionDigits:0,maximumFractionDigits:2});
+  const statuses = Array.from(document.querySelectorAll<HTMLElement>('[data-price-status]'));
+  const retries = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-retry-prices]'));
+  subscribePrices(state => {
+    for (const el of document.querySelectorAll<HTMLElement>('[data-price-grade]')) {
+      const cents = state.kind === 'ready' ? state.snapshot.prices[el.dataset.priceGrade as keyof typeof state.snapshot.prices] : null;
+      el.textContent = typeof cents === 'number' ? (domestic ? uah.format(cents/100) : unit(cents)) : state.kind === 'loading' ? '—' : domestic ? 'Недоступно' : 'Unavailable';
+    }
+    for (const status of statuses) {
+      if (status.hasAttribute('data-price-exception-only')) status.hidden = !(state.kind === 'error' || (state.kind === 'ready' && state.snapshot.stale && !state.refreshing));
+      status.dataset.error = String(state.kind === 'error' || (state.kind === 'ready' && state.snapshot.stale && !state.refreshing));
+      status.textContent = domestic ? (state.kind === 'ready'
+        ? (state.refreshing ? 'Перевіряємо ERP · Останнє оновлення: ' : state.snapshot.stale ? 'ERP тимчасово недоступна · Останнє оновлення: ' : 'Ціни оновлено: ') + formatPriceUpdate(state.snapshot.updatedAt)
+        : state.kind === 'error' ? 'Ціни тимчасово недоступні. ' + (state.lastUpdated ? 'Останнє оновлення: '+formatPriceUpdate(state.lastUpdated) : 'Успішного оновлення ще не було.') : 'Оновлюємо ціни…') : state.kind === 'ready'
+        ? (state.refreshing ? 'Checking ERP · Last saved export prices: ' : state.snapshot.stale ? 'ERP temporarily unavailable · Last saved export prices: ' : 'Export prices updated: ') + formatPriceUpdate(state.snapshot.updatedAt)
+        : state.kind === 'error'
+          ? 'Current export prices unavailable. ' + (state.lastUpdated ? 'Last successful update: ' + formatPriceUpdate(state.lastUpdated) : 'No successful update yet.')
+          : 'Checking current export prices…';
+    }
+    for (const retry of retries) retry.hidden = !(state.kind === 'error' || (state.kind === 'ready' && state.snapshot.stale && !state.refreshing));
+  });
+  for (const retry of retries) retry.addEventListener('click', () => { void refreshPrices(); });
+  startDailyRefresh();
+</script>
+</body></html>
+
