@@ -1,9 +1,10 @@
 import type {APIRoute} from 'astro';
-import {parseInquiry,sendInquiry} from '../../lib/server/inquiry';
+import {parseInquiry,prepareInquiry,sendPreparedInquiry} from '../../lib/server/inquiry';
+import {deliverOnce,InquiryLimited,InquiryConflict} from '../../lib/server/inquiry-guard';
 export const prerender=false;
 const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow'};
 const respond=(data:unknown,status:number)=>new Response(JSON.stringify(data),{status,headers});
-// Local-instance throttle is supplemental; deploy with a durable edge rate limit before production.
+// Cheap per-instance throttle supplements the private cross-instance mailbox budget.
 const attempts=new Map<string,{count:number;expires:number}>();
 function allow(ip:string){
  const now=Date.now();
@@ -20,13 +21,17 @@ export const POST:APIRoute=async({request,url})=>{
  let inquiry;
  try{const text=await request.text();if(text.length>4096)return respond({error:'too_large'},413);inquiry=parseInquiry(JSON.parse(text));}
  catch{return respond({error:'invalid_inquiry'},400);}
- const apiKey=process.env.RESEND_API_KEY,from=process.env.INQUIRY_FROM_EMAIL;
+ const apiKey=process.env.RESEND_API_KEY,from=process.env.INQUIRY_FROM_EMAIL,guardSecret=process.env.INQUIRY_GUARD_SECRET;
  const to=process.env.INQUIRY_TO_EMAIL??'sales@forest.kh.ua';
- if(!apiKey||!from)return respond({error:'mail_not_configured'},503);
- const ip=request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim()??'local';
+ if(!apiKey||!from||!guardSecret)return respond({error:'mail_not_configured'},503);
+ const ip=request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim()??'unknown';
  if(!allow(ip))return respond({error:'rate_limited'},429);
  try{
-  const id=await sendInquiry(inquiry,{apiKey,from,to,erpKey:process.env.FOREST_ERP_PRICE_TOKEN});
+  const id=await deliverOnce({inquiry,ip,secret:guardSecret,prepare:()=>prepareInquiry(inquiry,{from,to,erpKey:process.env.FOREST_ERP_PRICE_TOKEN}),send:body=>sendPreparedInquiry(inquiry,{apiKey},body)});
   return respond({accepted:true,reference:id},200);
- }catch{return respond({error:'delivery_not_confirmed'},503);}
+ }catch(e){
+  if(e instanceof InquiryLimited)return respond({error:'rate_limited'},429);
+  if(e instanceof InquiryConflict)return respond({error:'retry_expired_or_conflict'},409);
+  return respond({error:'delivery_not_confirmed'},503);
+ }
 };

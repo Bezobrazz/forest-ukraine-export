@@ -32,6 +32,18 @@ if(form){
  let sending=false,submittedKey='',requestKey='',requestId='';
  const quantities=()=>Object.fromEntries(inputs.map(i=>[i.id,Math.max(0,Math.min(99999,Math.floor(Number(i.value)||0)))]));
  const key=()=>JSON.stringify({email:email.value.trim(),quantities:quantities()});
+ async function requestFor(current:string){
+  if(requestKey===current&&requestId)return requestId;
+  requestKey=current;requestId=crypto.randomUUID();
+  try{
+   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(current)))).map(n=>n.toString(16).padStart(2,'0')).join('');
+   const storageKey='pine-bark-inquiry-'+(uk?'uk':'en');
+   const saved=JSON.parse(sessionStorage.getItem(storageKey)??'null');
+   if(saved?.digest===digest&&typeof saved?.id==='string'&&Date.now()-saved.at<23*60*60*1000)requestId=saved.id;
+   else sessionStorage.setItem(storageKey,JSON.stringify({digest,id:requestId,at:Date.now()}));
+  }catch{/* In-memory ID still protects retries during this page session. */}
+  return requestId;
+ }
  function message(text:string,result:'success'|'error'|'pending'){status.hidden=false;status.dataset.result=result;status.textContent=text;}
  function refresh(){
   const total=Object.values(quantities()).reduce((a,b)=>a+b,0);
@@ -43,10 +55,11 @@ if(form){
  document.getElementById('example')?.addEventListener('click',()=>setTimeout(refresh,0));
  form.addEventListener('submit',async e=>{
   e.preventDefault();refresh();if(button.disabled)return;
-  const current=key();if(requestKey!==current){requestKey=current;requestId=crypto.randomUUID();}
+  const current=key();const payloadEmail=email.value.trim(),payloadQuantities=quantities();
   sending=true;refresh();message(uk?'Надсилаємо заявку…':'Sending your inquiry…','pending');
   try{
-   const r=await fetch('/api/inquiry/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.value.trim(),market:uk?'uk':'en',quantities:quantities(),requestId,website:(form.elements.namedItem('website') as HTMLInputElement).value}),signal:AbortSignal.timeout(30000)});
+   const id=await requestFor(current);
+   const r=await fetch('/api/inquiry/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:payloadEmail,market:uk?'uk':'en',quantities:payloadQuantities,requestId:id,website:(form.elements.namedItem('website') as HTMLInputElement).value}),signal:AbortSignal.timeout(45000)});
    const d=await r.json();
    if(!r.ok||d.accepted!==true)throw Error(d.error??'not_accepted');
    submittedKey=current;
@@ -54,6 +67,10 @@ if(form){
   }catch(error){
    if(error instanceof Error&&error.message==='mail_not_configured'){
     message(uk?'Сервіс надсилання ще не підключений. Запит не надіслано.':'Email sending is not configured yet. No inquiry was sent.','error');
+   }else if(error instanceof Error&&error.message==='rate_limited'){
+    message(uk?'Надто багато запитів. Спробуйте пізніше або зверніться до sales@forest.kh.ua.':'Too many inquiries. Please try later or contact sales@forest.kh.ua.','error');
+   }else if(error instanceof Error&&error.message==='retry_expired_or_conflict'){
+    message(uk?'Не можемо безпечно повторити цю заявку. Зверніться до sales@forest.kh.ua.':'We cannot safely retry this inquiry. Please contact sales@forest.kh.ua.','error');
    }else message(uk?'Не вдалося підтвердити надсилання. Спробуйте ще раз або зверніться до sales@forest.kh.ua.':'Sending could not be confirmed. Please retry or contact sales@forest.kh.ua.','error');
   }finally{sending=false;refresh();}
  });

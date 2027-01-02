@@ -50,10 +50,13 @@ async function priceFor(inquiry:Inquiry,token:string|undefined):Promise<{snapsho
   }catch{return {snapshot:null,stale:true};}
  }
 }
-export async function sendInquiry(inquiry:Inquiry,config:{apiKey:string;from:string;to:string;erpKey?:string},send=fetch){
+export async function prepareInquiry(inquiry:Inquiry,config:{from:string;to:string;erpKey?:string}){
  const [pricing,forecast]=await Promise.all([priceFor(inquiry,config.erpKey),estimateLoad(config.erpKey,inquiry.rows).catch(()=>null)]);
  const body={from:config.from,to:[config.to],reply_to:inquiry.email,subject:'Нова заявка на поставку кори · '+inquiry.requestId.slice(0,8),text:composeInquiry(inquiry,pricing.snapshot,pricing.stale,forecast?.etaDate??null)};
- const response=await send('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+config.apiKey,'Content-Type':'application/json','Idempotency-Key':'pinebark-inquiry/'+inquiry.requestId},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(12000)});
+ return JSON.stringify(body);
+}
+export async function sendPreparedInquiry(inquiry:Inquiry,config:{apiKey:string},body:string,send=fetch){
+ const response=await send('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+config.apiKey,'Content-Type':'application/json','Idempotency-Key':'pinebark-inquiry/'+inquiry.requestId},body,redirect:'error',signal:AbortSignal.timeout(12000)});
  if(!response.ok)throw Error('mail_provider_unavailable');
  const result=await response.json();
  if(typeof result?.id!=='string'||!result.id)throw Error('mail_provider_missing_id');
