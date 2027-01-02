@@ -1,4 +1,5 @@
 ---
+import ShipmentSeasonality from "./ShipmentSeasonality.astro";
 const {locale='en', calculator=false}=Astro.props;
 const uk=locale==='uk';
 const prefix=uk?'/uk':'';
@@ -8,7 +9,8 @@ const prefix=uk?'/uk':'';
     <p class="eyebrow">{uk?'ПЛАНУВАННЯ ВІДВАНТАЖЕННЯ':'SHIPMENT PLANNING'}</p>
     <h2 id="planning-title">{uk?'Сплануйте термін поставки.':'Plan your shipment window.'}</h2>
     <p>{uk?'Термін відвантаження залежить від необхідних фракцій, обсягу партії та поточної черги.':'The shipment window depends on the grades, order volume and current loading queue.'}</p>
-    <p class="planning-note">{uk?'Онлайн-прогноз дати поки недоступний. Уточніть орієнтовний термін у відділі продажу.':'An online date estimate is not available yet. Please ask our sales team for the estimated shipment window.'}</p>
+    <ShipmentSeasonality locale={locale} />
+    <p class="planning-note">{uk?'Скористайтеся калькулятором, щоб отримати орієнтовну дату відвантаження для обраної партії.':'Use the calculator to obtain an estimated shipment date for your selected load.'}</p>
     <p><strong>{uk?'Радимо залишити заявку навіть за тривалої черги.':'Send an inquiry even if the estimated wait is long.'}</strong> {uk?'Черга може змінитися, і з’явиться можливість відвантажити вашу партію раніше. Дату підтверджуємо окремо.':'The queue can change and an earlier loading slot may become available. We confirm dates separately.'}</p>
     <div class="actions">
       {!calculator&&<a class="primary" href={prefix+'/calculator/#load-builder'}>{uk?'Розрахувати партію':'Calculate your load'}</a>}

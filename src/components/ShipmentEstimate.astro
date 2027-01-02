@@ -1,0 +1,90 @@
+---
+const {locale='en'}=Astro.props;
+const uk=locale==='uk';
+---
+<section class="shipment-estimate" data-shipment-estimate data-locale={locale} aria-labelledby="shipment-estimate-title">
+  <p id="shipment-estimate-title" class="eyebrow">{uk?'ОРІЄНТОВНА ДАТА ВІДВАНТАЖЕННЯ':'ESTIMATED SHIPMENT DATE'}</p>
+  <div aria-live="polite" aria-atomic="true">
+    <p data-eta-result class="eta-date" hidden></p>
+    <p class="eta-status" data-eta-status>{uk?'Введіть кількість мішків (від 2 000), щоб отримати прогноз.':'Enter your quantities (at least 2,000 bags) to get an estimate.'}</p>
+  </div>
+  <div class="eta-truck-loader" data-eta-loader hidden aria-hidden="true">
+    <div class="eta-road"></div>
+    <svg class="eta-truck" width="46" height="28" viewBox="0 0 46 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="1.5" y="3" width="27" height="17" rx="2" fill="currentColor"/>
+      <path d="M28.5 8h8.6l6.4 6.4V20h-15V8Z" fill="currentColor"/>
+      <path d="M31 10.5h5l4.2 4.2H31v-4.2Z" fill="var(--soft)"/>
+      <path d="M2 20h42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="10" cy="22" r="4" fill="var(--ink)" stroke="var(--soft)" stroke-width="1.5"/>
+      <circle cx="36" cy="22" r="4" fill="var(--ink)" stroke="var(--soft)" stroke-width="1.5"/>
+      <path d="M44 16h1.5v3H44" fill="#d3a946"/>
+    </svg>
+  </div>
+  <button type="button" class="textlink eta-retry" data-eta-retry hidden>{uk?'Оновити прогноз':'Refresh estimate'}</button>
+  <p class="eta-note">{uk?'Радимо залишити заявку: черга може змінитися, і відвантаження буде можливе раніше. Дату підтверджує відділ продажу.':'Send an inquiry even if the wait is long: the queue may change and an earlier shipment could become available. Sales confirms the date.'}</p>
+</section>
+<style>
+ .shipment-estimate{margin:16px 0 20px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+ .shipment-estimate .eyebrow{font-size:.74rem;margin-bottom:5px;}
+ .eta-date{font-size:clamp(1.35rem,3vw,1.95rem);font-weight:800;line-height:1.2;color:var(--green);margin:8px 0;overflow-wrap:anywhere;}
+ .eta-status,.eta-note{font-size:.85rem;color:var(--muted);margin:8px 0;}
+ .eta-retry{font-size:.82rem;margin:4px 0 8px;min-height:35px;}
+ .eta-note{margin-bottom:0;}
+ .eta-truck-loader{position:relative;height:34px;overflow:hidden;margin:4px 0 10px;color:var(--green);}
+ .eta-road{position:absolute;left:0;right:0;bottom:4px;border-bottom:2px dashed #a8b7a9;}
+ .eta-truck{position:absolute;left:0;top:0;animation:eta-drive 1.7s linear infinite;}
+ @keyframes eta-drive{0%{left:0;opacity:0;}8%{opacity:1;}90%{opacity:1;}100%{left:calc(100% - 46px);opacity:0;}}
+ @media(prefers-reduced-motion:reduce){.eta-truck{animation:none;left:calc(50% - 23px);opacity:1;}}
+
+</style>
+<script>
+ import {gradeIds} from '../lib/price-types';
+ const panel=document.querySelector<HTMLElement>('[data-shipment-estimate]');
+ if(panel){
+  const uk=panel.dataset.locale==='uk';
+  const result=panel.querySelector<HTMLElement>('[data-eta-result]')!;
+  const status=panel.querySelector<HTMLElement>('[data-eta-status]')!;
+  const retry=panel.querySelector<HTMLButtonElement>('[data-eta-retry]')!;
+  const loader=panel.querySelector<HTMLElement>('[data-eta-loader]')!;
+  const inputs=gradeIds.map(id=>document.getElementById(id) as HTMLInputElement|null).filter((el):el is HTMLInputElement=>!!el);
+  const entry=()=>{const params=new URLSearchParams();let total=0;
+    for(const el of inputs){const qty=Math.max(0,Math.min(99999,Math.floor(Number(el.value)||0)));total+=qty;if(qty)params.set(el.id,String(qty));}
+    return {key:params.toString(),total};
+  };
+  let lastKey='', timer:ReturnType<typeof setTimeout>|undefined, request:AbortController|undefined;
+  const display=(text:string, date?:string)=>{
+    panel.removeAttribute('data-eta-date');loader.hidden=true;
+    status.textContent=text;result.hidden=!date;result.textContent=date?new Intl.DateTimeFormat(uk?'uk-UA':'en-GB',{timeZone:'UTC',dateStyle:'long'}).format(new Date(date+'T12:00:00Z')):'';
+    if(date)panel.dataset.etaDate=date;
+  };
+  async function lookup(key:string){
+   const c=new AbortController();request=c;
+   try{
+    const r=await fetch('/api/shipment-estimate/?'+key,{signal:AbortSignal.any([c.signal,AbortSignal.timeout(18000)])});
+    if(!r.ok)throw Error();
+    const d=await r.json();
+    if(c.signal.aborted||entry().key!==key)return;
+    if(typeof d.etaDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d.etaDate)&&Number.isFinite(Date.parse(d.etaDate))){
+     display(uk?'Прогноз за актуальною чергою та обраним обсягом.':'Estimate for the current queue and selected quantities.',d.etaDate);
+    }else display(uk?'Для цієї партії дату поки не визначено. Залиште заявку, і ми уточнимо термін.':'A date could not yet be estimated for this load. Send an inquiry so we can confirm a window.');
+    retry.hidden=false;
+   }catch{
+    if(c.signal.aborted||entry().key!==key)return;
+    display(uk?'Прогноз тимчасово недоступний. Оновіть його або залиште заявку.':'Estimate temporarily unavailable. Retry or send an inquiry.');
+    retry.hidden=false;
+   }
+  }
+  function update(force=false){
+   const {key,total}=entry();
+   if(!force&&key===lastKey)return;lastKey=key;
+   clearTimeout(timer);request?.abort();retry.hidden=true;
+   if(total<2000){display(uk?'Введіть кількість мішків (від 2 000), щоб отримати прогноз.':'Enter your quantities (at least 2,000 bags) to get an estimate.');return;}
+   display(uk?'Розраховуємо орієнтовну дату…':'Calculating estimated date…');loader.hidden=false;
+   timer=setTimeout(()=>lookup(key),force?0:900);
+  }
+  inputs.forEach(e=>{e.addEventListener('input',()=>update());e.addEventListener('change',()=>update());});
+  document.getElementById('example')?.addEventListener('click',()=>setTimeout(()=>update(),0));
+  retry.addEventListener('click',()=>update(true));
+  update();
+ }
+</script>

@@ -1,0 +1,94 @@
+---
+const {locale='en'}=Astro.props;
+const uk=locale==='uk';
+const months=uk?['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру']:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const full=uk?['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень']:['January','February','March','April','May','June','July','August','September','October','November','December'];
+---
+<div class="seasonality" data-seasonality data-locale={locale}>
+  <div class="season-heading">
+    <h3>{uk?'Сезонність відвантажень':'Shipment seasonality'}</h3>
+    <span class="current-label" data-current-label></span>
+  </div>
+  <p class="season-explain">{uk?'Орієнтовна сезонність відвантажень кори за місяцями. Чим тепліший колір, тим більший відносний обсяг відвантажень.':'Indicative pine bark shipment activity by month. Warmer colours indicate a higher relative shipment volume.'}</p>
+  <div class="month-scale" aria-label={uk?'Шкала сезонності за 12 місяців':'12-month shipment activity scale'}>
+    {months.map((m,i)=><div class="month-cell" data-month={i+1} data-full={full[i]} title={full[i]}>
+      <span class="month-bar" data-level="unknown"></span><span class="month-name">{m}</span>
+      <span class="month-description sr-only" data-month-description>{full[i]}</span>
+    </div>)}
+    <span class="current-marker" data-marker aria-hidden="true" hidden></span>
+  </div>
+  <div class="season-legend">
+    <div class="legend-ramp"><span>{uk?'Немає / низька':'None / low'}</span><span class="swatches" aria-hidden="true"><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i></span><span>{uk?'Висока':'High'}</span></div>
+    <span class="legend-other"><i data-level="unknown"></i>{uk?'Дані недоступні':'Data unavailable'}</span>
+  </div>
+  <p class="season-status" data-season-status aria-live="polite">{uk?'Завантажуємо історію відвантажень…':'Loading shipment history…'}</p>
+  <p class="season-explain season-note">{uk?'Це історичний орієнтир, а не підтверджений графік виробництва. Актуальний термін залежить від складу й обсягу партії та черги.':'This is a historical guide, not confirmed production capacity. Your shipment window depends on grades, quantity and the current queue.'}</p>
+</div>
+<style>
+ .seasonality{margin:22px 0;padding:clamp(12px,2.5vw,22px);border:1px solid var(--line);border-radius:5px;background:var(--paper);min-width:0;}
+ .season-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+ .season-heading h3{font-size:clamp(1.15rem,2vw,1.45rem);font-weight:760;margin:0;}
+ .current-label{font-size:.8rem;color:var(--green);font-weight:750;white-space:nowrap;}
+ .current-label::before{content:"";display:inline-block;background:var(--green);width:7px;height:7px;border-radius:50%;margin-right:5px;}
+ .season-explain,.season-status{font-size:.85rem;color:var(--muted);margin:8px 0;}
+ .month-scale{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;padding-top:15px;margin:14px 0 10px;}
+ .month-cell{min-width:0;text-align:center;}
+ .month-bar{display:block;height:clamp(24px,4vw,36px);border-radius:2px;}
+ .month-name{display:block;font-size:clamp(.58rem,1.15vw,.82rem);font-weight:650;white-space:nowrap;margin-top:5px;}
+ .month-cell[aria-current="date"] .month-name{color:var(--green);font-weight:900;text-decoration:underline;text-underline-offset:3px;}
+ .current-marker{position:absolute;top:2px;height:calc(15px + clamp(24px,4vw,36px));width:2px;background:var(--ink);transform:translateX(-50%);pointer-events:none;z-index:1;}
+ .current-marker::before{position:absolute;content:"";top:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid var(--ink);}
+ [data-level="0"]{background:#68b8e9;}[data-level="1"]{background:#8edbd6;}[data-level="2"]{background:#efd66c;}[data-level="3"]{background:#f19649;}[data-level="4"]{background:#e74740;}
+ [data-level="unknown"]{background:repeating-linear-gradient(135deg,#e4e7e2 0 4px,#f3f4ef 4px 8px);}
+ .season-legend,.legend-ramp,.legend-other,.swatches{display:flex;align-items:center;gap:6px;}
+ .season-legend{justify-content:space-between;flex-wrap:wrap;font-size:.72rem;color:var(--muted);}
+ .swatches{gap:1px;}
+ .season-legend i{display:block;width:13px;height:10px;border-radius:2px;}
+ .season-note{margin-bottom:0;}
+ @media(max-width:375px){.month-scale{gap:1px;}.month-name{font-size:.55rem;letter-spacing:-.025em;}.seasonality{padding:10px 4px;}}
+</style>
+<script>
+  const levels=['none or very low','low','moderate','high','very high'];
+  const ukLevels=['немає або дуже низька','низька','помірна','висока','дуже висока'];
+  const charts=[...document.querySelectorAll<HTMLElement>('[data-seasonality]')];
+  for(const chart of charts){
+    const uk=chart.dataset.locale==='uk', loc=uk?'uk-UA':'en-GB';
+    const now=new Date();
+    const iso=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+    const [year,month,day]=iso.split('-').map(Number);
+    const cells=[...chart.querySelectorAll<HTMLElement>('[data-month]')];
+    const marker=chart.querySelector<HTMLElement>('[data-marker]')!;
+    const scale=chart.querySelector<HTMLElement>('.month-scale')!;
+    const current=cells[month-1];
+    if(current){
+      current.setAttribute('aria-current','date');marker.hidden=false;
+      const position=()=>{const rect=current.getBoundingClientRect();const parent=scale.getBoundingClientRect();const days=new Date(Date.UTC(year,month,0)).getUTCDate();const x=rect.left-parent.left+rect.width*(day-.5)/days;marker.style.left=Math.max(5,Math.min(parent.width-5,x))+'px';};
+      position();new ResizeObserver(position).observe(scale);
+      chart.querySelector<HTMLElement>('[data-current-label]')!.textContent=(uk?'Зараз · ':'Now · ')+new Intl.DateTimeFormat(loc,{timeZone:'Europe/Kyiv',day:'numeric',month:'short'}).format(now);
+    }
+  }
+  const format=(date:string,loc:string)=>new Intl.DateTimeFormat(loc,{timeZone:'UTC',month:'short',year:'numeric'}).format(new Date(date+'T12:00:00Z'));
+  async function show(){
+    try{
+      const r=await fetch('/api/seasonality/',{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error();
+      const d=await r.json();
+      if(!Array.isArray(d.months)||d.months.length!==12||typeof d.from!=='string'||typeof d.to!=='string')throw Error();
+      for(const c of charts){
+        const uk=c.dataset.locale==='uk',loc=uk?'uk-UA':'en-GB';
+        for(const el of c.querySelectorAll<HTMLElement>('[data-month]')){
+          const record=d.months.find((m:{month:number;level:number|null;source:string})=>m.month===Number(el.dataset.month));
+          const level=record?.level;
+          const valid=Number.isInteger(level)&&level>=0&&level<=4;
+          el.querySelector<HTMLElement>('.month-bar')!.dataset.level=valid?String(level):'unknown';
+          const label=valid?(uk?ukLevels:levels)[level]:(uk?'немає даних':'no data');
+          el.title=el.dataset.full+': '+label+(record?.source==='guide'?(uk?' · сезонний орієнтир':' · seasonal guidance'):'');
+          el.querySelector<HTMLElement>('[data-month-description]')!.textContent=el.title;
+        }
+        c.querySelector<HTMLElement>('[data-season-status]')!.textContent=(uk?'Історія: ':'History: ')+format(d.from,loc)+' – '+format(d.to,loc)+'. '+(uk?'Для місяців без записів використано орієнтовну сезонність.':'Months without ERP records use indicative seasonal guidance.');
+      }
+    }catch{
+      for(const c of charts)c.querySelector<HTMLElement>('[data-season-status]')!.textContent=c.dataset.locale==='uk'?'Дані тимчасово недоступні. Уточніть термін у відділі продажу.':'Data temporarily unavailable. Ask our sales team for an estimate.';
+    }
+  }
+  if(charts.length)show();
+</script>
