@@ -1,4 +1,5 @@
 ---
+import ShipmentEstimate from "../components/ShipmentEstimate.astro";
 import PriceUpdate from '../components/PriceUpdate.astro';
 import ShipmentPlanning from '../components/ShipmentPlanning.astro';
 import Base from '../layouts/Base.astro';
@@ -9,7 +10,7 @@ import {products} from '../lib/catalog';
 <p class="eyebrow">MIXED TRUCKLOAD · PRICE ESTIMATE</p><h1>Build your load.</h1><p class="lead">Enter bag quantities by grade. Compare sizes and photos in the <a class="inline-link" href="/catalog/">pine bark catalogue</a>. A 92–100 m³ truck takes about 2,000 bags; one grade can account for up to 60% of the bags.</p>
 <div class="calcgrid" id="load-builder">
 <div><div class="list" aria-label="Pine bark quantities">{products.map(p=><div class="calcrow" data-row data-id={p.id}><div class="calc-grade-info"><label for={p.id}><strong>{p.name}</strong><span>{p.size} · <span data-price-grade={p.id}>—</span> / bag</span></label><a class="inline-link grade-spec-link" href={'/catalog/'+p.id+'/'} aria-label={'View '+p.name+' specifications'}>View grade →</a></div><input id={p.id} type="number" min="0" max="99999" step="1" inputmode="numeric" value="0" aria-label={p.name+' bags'}/><output class="line" for={p.id}>—</output></div>)}</div><button type="button" class="textlink" id="example">Try a 2,000-bag example</button></div>
-<aside class="totals"><p><strong>Currency: EUR · Euro</strong></p><PriceUpdate /><p id="rate">Export warehouse prices in EUR. Local currency conversion is not enabled.</p><div aria-live="polite"><p class="eyebrow">WAREHOUSE TOTAL</p><output id="total">—</output><p id="price-warning" class="warning" hidden></p><p id="bag-count">0 bags · transport excluded</p><p id="mix" class="warning" hidden></p></div><button type="button" id="open-inquiry" class="primary" disabled>Discuss supply</button></aside>
+<aside class="totals"><p><strong>Currency: EUR · Euro</strong></p><PriceUpdate /><p id="rate">Export warehouse prices in EUR. Local currency conversion is not enabled.</p><div aria-live="polite"><p class="eyebrow">WAREHOUSE TOTAL</p><output id="total">—</output><p id="price-warning" class="warning" hidden></p><p id="bag-count">0 bags · transport excluded</p><p id="mix" class="warning" hidden></p></div><section class="cost-breakdown" id="cost-breakdown" hidden aria-labelledby="cost-breakdown-title"><p class="eyebrow" id="cost-breakdown-title">COST BY GRADE</p><ul id="cost-breakdown-lines"></ul></section><ShipmentEstimate /><button type="button" id="open-inquiry" class="primary" disabled>Discuss supply</button></aside>
 </div>
 <p class="related-note">This estimate covers the warehouse price only. See <a class="inline-link" href="/production/#warehouse-pickup">loading and collection details</a> and <a class="inline-link" href="/#supply">supply terms</a> before arranging your own freight.</p>
 <ShipmentPlanning calculator />
@@ -40,6 +41,16 @@ function render(){
  const {d,q,available}=calculate();
  rows.forEach((r,i)=>{const line=d[i];r.querySelector('output')!.textContent=line.cents===null?'—':unit(line.bags*line.cents);r.classList.toggle('over',q.over.includes(line.id));});
  byId('total').textContent=available?unit(q.cents):'—';
+ const selectedLines=d.filter(x=>x.bags>0);
+ const breakdown=byId('cost-breakdown-lines');
+ byId('cost-breakdown').hidden=!selectedLines.length;
+ breakdown.replaceChildren(...selectedLines.map(line=>{
+  const li=document.createElement('li'), info=document.createElement('span'), title=document.createElement('strong'), qty=document.createElement('small'), sum=document.createElement('strong');
+  title.textContent=rows.find(row=>row.dataset.id===line.id)!.querySelector('strong')!.textContent;
+  qty.textContent=line.bags.toLocaleString('en-GB')+' bags' +(line.cents===null?'':' × '+unit(line.cents));
+  info.append(title,qty);sum.className='breakdown-sum';sum.textContent=line.cents===null?'—':unit(line.bags*line.cents);li.append(info,sum);return li;
+ }));
+
  byId('bag-count').textContent=q.bags.toLocaleString('en-IE')+' bags · transport excluded';
  const stale=priceState.kind==='ready'&&priceState.snapshot.stale;
  byId('price-warning').hidden=available&&!stale;
@@ -52,7 +63,7 @@ function render(){
  (byId('preview-inquiry') as HTMLButtonElement).disabled=!available||!q.bags;
  byId('receipt').hidden=true;
 }
-rows.forEach(r=>{const i=getInput(r);i.addEventListener('input',render);i.addEventListener('change',()=>{i.value=String(data().find(x=>x.id===r.dataset.id)!.bags);render();});});
+rows.forEach(r=>{const i=getInput(r);const clearZero=()=>{if(Number(i.value)===0)i.value='';};i.addEventListener('focus',clearZero);if(document.activeElement===i)clearZero();i.addEventListener('blur',()=>{if(i.value==='')i.value='0';});i.addEventListener('input',render);i.addEventListener('change',()=>{i.value=String(data().find(x=>x.id===r.dataset.id)!.bags);render();});});
 byId('example').addEventListener('click',()=>{rows.forEach((r,i)=>getInput(r).value=String([0,0,0,1200,800][i]));render();});
 byId('open-inquiry').addEventListener('click',()=>{if(!calculate().available)return;byId('inquiry').hidden=false;byId('inquiry').scrollIntoView({block:'start'});byId('inquiry-form').querySelector('input')?.focus({preventScroll:true});});
 byId('inquiry-form').addEventListener('submit',e=>{
@@ -62,7 +73,7 @@ byId('inquiry-form').addEventListener('submit',e=>{
  const receipt=byId('receipt');
  const f=new FormData(e.currentTarget as HTMLFormElement);
  receipt.replaceChildren();
- const lines=['Draft only · nothing sent',...(priceState.kind==='ready'?['Prices dated '+formatPriceUpdate(priceState.snapshot.updatedAt)+(priceState.snapshot.stale?' · saved prices, subject to confirmation':'')]:[]),String(f.get('company'))+' · '+String(f.get('name'))+' · '+String(f.get('email')),String(f.get('country')),...d.filter(x=>x.bags).map(x=>rows.find(r=>r.dataset.id===x.id)!.querySelector('strong')!.textContent+' × '+x.bags+' · '+unit(x.bags*x.cents!)),q.bags+' bags · '+unit(q.cents)+' · transport excluded',...(q.over.length?['Mix exceeds the 60% limit; revise before confirming pickup.']:[])];
+ const lines=['Draft only · nothing sent',...(priceState.kind==='ready'?['Prices dated '+formatPriceUpdate(priceState.snapshot.updatedAt)+(priceState.snapshot.stale?' · saved prices, subject to confirmation':'')]:[]),String(f.get('company'))+' · '+String(f.get('name'))+' · '+String(f.get('email')),String(f.get('country')),...d.filter(x=>x.bags).map(x=>rows.find(r=>r.dataset.id===x.id)!.querySelector('strong')!.textContent+' × '+x.bags+' · '+unit(x.bags*x.cents!)),q.bags+' bags · '+unit(q.cents)+' · transport excluded',...(document.querySelector<HTMLElement>('[data-shipment-estimate]')?.dataset.etaDate?['Estimated shipment: '+document.querySelector<HTMLElement>('[data-shipment-estimate]')!.dataset.etaDate+' (subject to confirmation)']:[]),...(q.over.length?['Mix exceeds the 60% limit; revise before confirming pickup.']:[])];
  for(const line of lines){const p=document.createElement('p');p.textContent=line;receipt.append(p);}
  const mail=document.createElement('a');
  mail.className='primary';
@@ -74,6 +85,15 @@ byId('inquiry-form').addEventListener('submit',e=>{
 subscribePrices(state=>{priceState=state;render();});
 </script>
 <style>
+ .cost-breakdown {margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);}
+ .cost-breakdown .eyebrow {font-size:.74rem;margin-bottom:7px;}
+ .cost-breakdown ul {list-style:none;padding:0;margin:0;}
+ .cost-breakdown :global(li) {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line);}
+ .cost-breakdown :global(li:last-child) {border-bottom:0;}
+ .cost-breakdown :global(li strong) {display:block;font-size:.9rem;font-weight:700;overflow-wrap:anywhere;}
+ .cost-breakdown :global(li small) {display:block;font-size:.78rem;color:var(--muted);}
+ .cost-breakdown :global(.breakdown-sum) {text-align:right;font-variant-numeric:tabular-nums;}
+
  .selected-grade { background: var(--soft); }
  .calc-grade-info label span [data-price-grade] { display: inline; }
  .calcrow .line { overflow-wrap: anywhere; }
