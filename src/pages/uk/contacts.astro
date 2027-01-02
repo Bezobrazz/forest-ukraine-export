@@ -14,7 +14,7 @@ const mapsLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIC
         <h2>Відділ продажу</h2>
         <p>В’ячеслав · відділ продажу</p>
         <dl class="contact-details">
-          <dt>Телефон</dt><dd><a href="tel:+380508169738">+380 (50) 816 97 38</a></dd>
+          <dt>Корпоративний телефон (лише дзвінки)</dt><dd><a href="tel:+380508169738">+380 (50) 816 97 38</a><small class="phone-note">Viber, WhatsApp та Telegram на цьому номері недоступні.</small></dd>
           <dt>Електронна пошта</dt><dd><a href="mailto:sales@forest.kh.ua">sales@forest.kh.ua</a></dd>
           <dt>Instagram</dt><dd><a href="https://www.instagram.com/forest.kh.ua/" target="_blank" rel="noopener noreferrer">@forest.kh.ua ↗</a></dd>
         </dl>
@@ -42,6 +42,7 @@ const mapsLink = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIC
   .contact-details dt { color:var(--muted); font-size:.85rem; font-weight:700; margin-top:16px; }
   .contact-details dd { margin:2px 0 0; font-weight:750; font-size:clamp(1rem,2vw,1.2rem); overflow-wrap:anywhere; }
   .contact-details a { color:var(--green); text-decoration:underline; text-underline-offset:3px; }
+  .phone-note { display:block; margin-top:5px; font-size:.82rem; color:var(--muted); font-weight:400; line-height:1.45; }
   address { font-style:normal; line-height:1.55; margin-bottom:16px; }
   .map-frame { overflow:hidden; border:1px solid var(--line); border-radius:4px; background:var(--soft); }
   .map-frame iframe { display:block; width:100%; height:clamp(280px,40vw,380px); border:0; }
