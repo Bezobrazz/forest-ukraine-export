@@ -1,4 +1,5 @@
 ---
+import QuickInquiry from "../../components/QuickInquiry.astro";
 import ShipmentEstimate from "../../components/ShipmentEstimate.astro";
 import PriceUpdate from '../../components/PriceUpdate.astro';
 import ShipmentPlanning from '../../components/ShipmentPlanning.astro';
@@ -7,15 +8,14 @@ import {productsUk as products} from '../../lib/catalog-uk';
 ---
 <Base locale="uk" title="Калькулятор оптової партії" description="Розрахуйте вартість оптової партії соснової кори в мішках 50 л у гривнях, без доставки.">
 <section class="wrap section">
-<p class="eyebrow">ОПТОВА ПАРТІЯ · РОЗРАХУНОК ВАРТОСТІ</p><h1>Сформуйте вашу партію.</h1><p class="lead">Вкажіть кількість мішків кожної фракції. Перегляньте розміри та фото в <a class="inline-link" href="/uk/catalog/">каталозі соснової кори</a>. Фура 92–100 м³ вміщує орієнтовно 2 000 мішків. Мінімальна оптова партія — 2 000 мішків.</p>
+<p class="eyebrow">ОПТОВА ПАРТІЯ · РОЗРАХУНОК ВАРТОСТІ</p><h1>Сформуйте вашу партію.</h1><p class="lead">Вкажіть кількість мішків кожної фракції. Перегляньте розміри та фото в <a class="inline-link" href="/uk/catalog/">каталозі соснової кори</a>. Фура 92–100 м³ вміщує орієнтовно 2 000 мішків, зчіпка 120 м³ — до 2 400 мішків. Можна розрахувати й більшу партію. Мінімальна оптова партія — 2 000 мішків.</p>
 <div class="calcgrid" id="load-builder">
 <div><div class="list" aria-label="Кількість мішків кори">{products.map(p=><div class="calcrow" data-row data-id={p.id}><div class="calc-grade-info"><label for={p.id}><strong>{p.name}</strong><span>{p.size} · <span data-price-grade={p.id}>—</span> / мішок</span></label><a class="inline-link grade-spec-link" href={'/uk/catalog/'+p.id+'/'} aria-label={'Характеристики: '+p.name}>Фракція →</a></div><input id={p.id} type="number" min="0" max="99999" step="1" inputmode="numeric" value="0" aria-label={p.name+' · мішків'}/><output class="line" for={p.id}>—</output></div>)}</div><button type="button" class="textlink" id="example">Приклад на 2 000 мішків</button></div>
-<aside class="totals"><p><strong>Валюта: UAH · гривня</strong></p><PriceUpdate locale="uk" /><p id="rate">Рекомендовані ціни для внутрішнього ринку, без доставки.</p><div aria-live="polite"><p class="eyebrow">ВАРТІСТЬ ЗІ СКЛАДУ</p><output id="total">—</output><p id="price-warning" class="warning" hidden></p><p id="bag-count">0 мішків · без доставки</p><p id="mix" class="warning" hidden></p></div><section class="cost-breakdown" id="cost-breakdown" hidden aria-labelledby="cost-breakdown-title"><p class="eyebrow" id="cost-breakdown-title">ВАРТІСТЬ ЗА ФРАКЦІЯМИ</p><ul id="cost-breakdown-lines"></ul></section><ShipmentEstimate locale="uk" /><button type="button" id="open-inquiry" class="primary" disabled>Обговорити поставку</button></aside>
+<aside class="totals"><p><strong>Валюта: UAH · гривня</strong></p><PriceUpdate locale="uk" /><p id="rate">Рекомендовані ціни для внутрішнього ринку, без доставки.</p><div aria-live="polite"><p class="eyebrow">ВАРТІСТЬ ЗІ СКЛАДУ</p><output id="total">—</output><p id="price-warning" class="warning" hidden></p><p id="bag-count">0 мішків · без доставки</p><p id="mix" class="warning" hidden></p></div><section class="cost-breakdown" id="cost-breakdown" hidden aria-labelledby="cost-breakdown-title"><p class="eyebrow" id="cost-breakdown-title">ВАРТІСТЬ ЗА ФРАКЦІЯМИ</p><ul id="cost-breakdown-lines"></ul></section><ShipmentEstimate locale="uk" /><QuickInquiry locale="uk" /></aside>
 </div>
 <p class="related-note">Розрахунок включає лише вартість товару зі складу. Перегляньте <a class="inline-link" href="/uk/production/#warehouse-pickup">умови відвантаження</a> та <a class="inline-link" href="/uk/#supply">умови співпраці</a> перед організацією доставки.</p>
 <ShipmentPlanning locale="uk" calculator />
-<section id="inquiry" class="inquiry" hidden><h2>Обговорити поставку</h2><p>Ця форма лише формує попередній запит. Після перегляду можна відкрити готовий запит у пошті та надіслати його самостійно. Це не резервує дату відвантаження.</p>
-<form id="inquiry-form"><div class="fields"><label>Компанія<input name="company" autocomplete="organization" required /></label><label>Контактна особа<input name="name" autocomplete="name" required /></label><label>Робоча пошта<input name="email" type="email" autocomplete="email" required /></label><label>Країна / регіон<input name="country" autocomplete="country-name" required /></label></div><button class="primary" id="preview-inquiry" type="submit" disabled>Переглянути запит</button></form><div id="receipt" hidden aria-live="polite"></div></section>
+
 </section></Base>
 <script>
 import {quote} from '../../lib/quote';
@@ -59,29 +59,10 @@ function render(){
   : priceState.kind==='loading'?'Оновлюємо актуальні ціни…':'Ціни для обраної партії недоступні. Спробуйте ще раз перед оформленням запиту.';
  byId('mix').hidden=q.bags===0||q.bags>=2000;
  byId('mix').textContent=q.bags>0&&q.bags<2000?'Мінімальна оптова партія — 2 000 мішків.':'';
- (byId('open-inquiry') as HTMLButtonElement).disabled=!available||q.bags<2000;
- (byId('preview-inquiry') as HTMLButtonElement).disabled=!available||q.bags<2000;
- byId('receipt').hidden=true;
+
 }
 rows.forEach(r=>{const i=getInput(r);const clearZero=()=>{if(Number(i.value)===0)i.value='';};i.addEventListener('focus',clearZero);if(document.activeElement===i)clearZero();i.addEventListener('blur',()=>{if(i.value==='')i.value='0';});i.addEventListener('input',render);i.addEventListener('change',()=>{i.value=String(data().find(x=>x.id===r.dataset.id)!.bags);render();});});
 byId('example').addEventListener('click',()=>{rows.forEach((r,i)=>getInput(r).value=String([0,0,0,1200,800][i]));render();});
-byId('open-inquiry').addEventListener('click',()=>{if(!calculate().available||calculate().q.bags<2000)return;byId('inquiry').hidden=false;byId('inquiry').scrollIntoView({block:'start'});byId('inquiry-form').querySelector('input')?.focus({preventScroll:true});});
-byId('inquiry-form').addEventListener('submit',e=>{
- e.preventDefault();
- const {d,q,available}=calculate();
- if(!available||q.bags<2000)return;
- const receipt=byId('receipt');
- const f=new FormData(e.currentTarget as HTMLFormElement);
- receipt.replaceChildren();
- const lines=['Попередній запит · нічого не надіслано',...(priceState.kind==='ready'?['Ціни від '+formatPriceUpdate(priceState.snapshot.updatedAt)+(priceState.snapshot.stale?' · збережені ціни, потребують погодження':'')]:[]),String(f.get('company'))+' · '+String(f.get('name'))+' · '+String(f.get('email')),String(f.get('country')),...d.filter(x=>x.bags).map(x=>rows.find(r=>r.dataset.id===x.id)!.querySelector('strong')!.textContent+' × '+x.bags+' · '+unit(x.bags*x.cents!)),q.bags+' мішків · '+unit(q.cents)+' · без доставки',...(document.querySelector<HTMLElement>('[data-shipment-estimate]')?.dataset.etaDate?['Орієнтовне відвантаження: '+document.querySelector<HTMLElement>('[data-shipment-estimate]')!.dataset.etaDate+' (потребує підтвердження)']:[])];
- for(const line of lines){const p=document.createElement('p');p.textContent=line;receipt.append(p);}
- const mail=document.createElement('a');
- mail.className='primary';
- mail.href='mailto:sales@forest.kh.ua?subject='+encodeURIComponent('Запит на гуртову поставку соснової кори')+'&body='+encodeURIComponent(lines.slice(1).join('\n'));
- mail.textContent='Відкрити запит у пошті';
- receipt.append(mail);
- receipt.hidden=false;
-});
 subscribePrices(state=>{priceState=state;render();});
 </script>
 <style>

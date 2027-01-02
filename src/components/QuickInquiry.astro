@@ -1,0 +1,79 @@
+---
+const {locale='en'}=Astro.props;
+const uk=locale==='uk';
+---
+<form class="quick-inquiry" data-quick-inquiry data-market={locale} aria-label={uk?'Запит на поставку':'Supply inquiry'}>
+ <label for="inquiry-email">{uk?'Ваш email для відповіді':'Your email for a reply'}</label>
+ <input type="email" id="inquiry-email" name="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="name@company.com"/>
+ <div class="inquiry-trap" aria-hidden="true"><label for="inquiry-website">Website</label><input id="inquiry-website" name="website" tabindex="-1" autocomplete="off"/></div>
+ <p class="inquiry-note">{uk?'Використаємо email лише для відповіді на ваш запит. Це не бронювання поставки.':'We use your email to reply to this inquiry only. This does not reserve a shipment.'}</p>
+ <button type="submit" class="primary" data-inquiry-submit disabled>{uk?'Обговорити поставку':'Discuss supply'}</button>
+ <p role="status" aria-live="polite" class="inquiry-status" data-inquiry-status hidden></p>
+</form>
+<style>
+.quick-inquiry{display:grid;gap:8px;margin-top:14px;}
+.quick-inquiry label{font-weight:750;font-size:.9rem;}
+.quick-inquiry input{width:100%;min-height:45px;border:1px solid #a8b7a9;border-radius:4px;background:white;padding:10px 12px;color:var(--ink);}
+.quick-inquiry .primary{width:100%;}
+.inquiry-note,.inquiry-status{font-size:.83rem;margin:0;color:var(--muted);}
+.inquiry-status[data-result="success"]{font-weight:750;color:var(--green);}
+.inquiry-status[data-result="error"]{color:#783d12;font-weight:650;}
+.inquiry-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;}
+</style>
+<script>
+import {gradeIds} from '../lib/price-types';
+const form=document.querySelector<HTMLFormElement>('[data-quick-inquiry]');
+if(form){
+ const uk=form.dataset.market==='uk';
+ const email=form.querySelector<HTMLInputElement>('#inquiry-email')!;
+ const button=form.querySelector<HTMLButtonElement>('[data-inquiry-submit]')!;
+ const status=form.querySelector<HTMLElement>('[data-inquiry-status]')!;
+ const inputs=gradeIds.map(id=>document.getElementById(id) as HTMLInputElement).filter(Boolean);
+ let sending=false,submittedKey='',requestKey='',requestId='';
+ const quantities=()=>Object.fromEntries(inputs.map(i=>[i.id,Math.max(0,Math.min(99999,Math.floor(Number(i.value)||0)))]));
+ const key=()=>JSON.stringify({email:email.value.trim(),quantities:quantities()});
+ async function requestFor(current:string){
+  if(requestKey===current&&requestId)return requestId;
+  requestKey=current;requestId=crypto.randomUUID();
+  try{
+   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(current)))).map(n=>n.toString(16).padStart(2,'0')).join('');
+   const storageKey='pine-bark-inquiry-'+(uk?'uk':'en');
+   const saved=JSON.parse(sessionStorage.getItem(storageKey)??'null');
+   if(saved?.digest===digest&&typeof saved?.id==='string'&&Date.now()-saved.at<23*60*60*1000)requestId=saved.id;
+   else sessionStorage.setItem(storageKey,JSON.stringify({digest,id:requestId,at:Date.now()}));
+  }catch{/* In-memory ID still protects retries during this page session. */}
+  return requestId;
+ }
+ function message(text:string,result:'success'|'error'|'pending'){status.hidden=false;status.dataset.result=result;status.textContent=text;}
+ function refresh(){
+  const total=Object.values(quantities()).reduce((a,b)=>a+b,0);
+  button.disabled=sending||total<2000||!email.validity.valid||key()===submittedKey;
+  if(!sending&&status.dataset.result==='success'&&key()!==submittedKey)status.hidden=true;
+ }
+ inputs.forEach(i=>{i.addEventListener('input',refresh);i.addEventListener('change',refresh);});
+ email.addEventListener('input',refresh);
+ document.getElementById('example')?.addEventListener('click',()=>setTimeout(refresh,0));
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();refresh();if(button.disabled)return;
+  const current=key();const payloadEmail=email.value.trim(),payloadQuantities=quantities();
+  sending=true;refresh();message(uk?'Надсилаємо заявку…':'Sending your inquiry…','pending');
+  try{
+   const id=await requestFor(current);
+   const r=await fetch('/api/inquiry/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:payloadEmail,market:uk?'uk':'en',quantities:payloadQuantities,requestId:id,website:(form.elements.namedItem('website') as HTMLInputElement).value}),signal:AbortSignal.timeout(45000)});
+   const d=await r.json();
+   if(!r.ok||d.accepted!==true)throw Error(d.error??'not_accepted');
+   submittedKey=current;
+   message(uk?'Дякуємо! Запит передано відділу продажу. Відповімо на вказаний email.':'Thank you! Your inquiry has been sent to sales. We’ll reply to your email.','success');
+  }catch(error){
+   if(error instanceof Error&&error.message==='mail_not_configured'){
+    message(uk?'Сервіс надсилання ще не підключений. Запит не надіслано.':'Email sending is not configured yet. No inquiry was sent.','error');
+   }else if(error instanceof Error&&error.message==='rate_limited'){
+    message(uk?'Надто багато запитів. Спробуйте пізніше або зверніться до sales@forest.kh.ua.':'Too many inquiries. Please try later or contact sales@forest.kh.ua.','error');
+   }else if(error instanceof Error&&error.message==='retry_expired_or_conflict'){
+    message(uk?'Не можемо безпечно повторити цю заявку. Зверніться до sales@forest.kh.ua.':'We cannot safely retry this inquiry. Please contact sales@forest.kh.ua.','error');
+   }else message(uk?'Не вдалося підтвердити надсилання. Спробуйте ще раз або зверніться до sales@forest.kh.ua.':'Sending could not be confirmed. Please retry or contact sales@forest.kh.ua.','error');
+  }finally{sending=false;refresh();}
+ });
+ refresh();
+}
+</script>
