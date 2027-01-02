@@ -5,7 +5,7 @@ import {createPriceService} from '../../lib/server/resolve-prices';
 import {seed} from '../../lib/server/price-seed';
 
 export const prerender = false;
-const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
+const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow'};
 const resolvePrices=createPriceService({
   fetch:()=>fetchExportPrices(process.env.FOREST_ERP_PRICE_TOKEN),
   read:readBackup,write:writeBackup,seed,

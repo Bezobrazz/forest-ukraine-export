@@ -4,7 +4,7 @@ import {readBackup,writeBackup} from '../../lib/server/price-backup';
 import {createPriceService} from '../../lib/server/resolve-prices';
 
 export const prerender=false;
-const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
+const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow'};
 const backupPath=process.env.VERCEL_ENV==='preview'?'forest-domestic-preview-last-successful-prices.json':'forest-domestic-last-successful-prices.json';
 const resolvePrices=createPriceService({
   fetch:()=>fetchDomesticPrices(process.env.FOREST_ERP_PRICE_TOKEN),
