@@ -1,16 +1,33 @@
 ---
 import '../styles/global.css';
+import { alternates, indexable, languagePaths, siteUrl } from '../lib/seo';
 const {title, description, locale = 'en'} = Astro.props;
 const uk = locale === 'uk';
 const home = uk ? '/uk/' : '/';
-const enPathRaw = uk ? (Astro.url.pathname.replace(/^\/uk(?=\/|$)/,'') || '/') : Astro.url.pathname;
-const enPath = enPathRaw.endsWith('/') ? enPathRaw : enPathRaw + '/';
-const ukPath = '/uk' + enPath;
+const { en: enPath, uk: ukPath } = languagePaths(Astro.url.pathname);
+const canonical = siteUrl(uk ? ukPath : enPath);
+const languageAlternates = alternates(Astro.url.pathname);
+const pageTitle = title + ' | Pine Bark Ukraine';
 const nav = uk ? [{href:'/uk/catalog/',label:'Каталог'},{href:'/uk/calculator/',label:'Калькулятор'},{href:'/uk/production/',label:'Виробництво'},{href:'/uk/export/',label:'Експорт'},{href:'/uk/contacts/',label:'Контакти'}] : [{href:'/catalog/',label:'Catalogue'},{href:'/calculator/',label:'Calculator'},{href:'/production/',label:'Production'},{href:'/export/',label:'Export'},{href:'/contacts/',label:'Contacts'}];
 ---
 <!doctype html>
 <html lang={locale}>
-<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><meta name="robots" content="noindex,nofollow" /><meta name="description" content={description} /><title>{title} | Forest Ukraine</title><link rel="icon" href="/mark.svg" type="image/svg+xml" /></head>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <meta name="robots" content={indexable ? 'index,follow' : 'noindex,nofollow'} />
+  <meta name="description" content={description} />
+  <title>{pageTitle}</title>
+  <link rel="canonical" href={canonical} />
+  {languageAlternates.map(alt => <link rel="alternate" hreflang={alt.lang} href={alt.href} />)}
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Pine Bark Ukraine" />
+  <meta property="og:title" content={pageTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:locale" content={uk ? 'uk_UA' : 'en_GB'} />
+  <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+</head>
 <body>
 <a class="skip" href="#main">{uk ? "До основного вмісту" : "Skip to content"}</a>
 <header class="wrap head">
@@ -26,7 +43,7 @@ const nav = uk ? [{href:'/uk/catalog/',label:'Каталог'},{href:'/uk/calcul
   </div>
 </header>
 <main id="main"><slot /></main>
-<footer><div class="wrap footer"><div><a class="brand" href={home}><img src="/mark.svg" alt="" width="36" height="36" />FOREST UKRAINE</a><p>{uk ? 'Виробник соснової кори · Дубровиця, Рівненська область, Україна' : 'Pine bark producer · Dubrovytsia, Rivne Oblast, Ukraine'}</p></div><div>{nav.map(link=><a href={link.href}>{link.label}</a>)}</div><div><p>{uk ? 'Великі оптові поставки' : 'Export wholesale'}</p><p>{uk ? 'Експорт: Молдова та Словаччина' : 'Current markets: Moldova and Slovakia'}</p><p><a href={uk ? "/uk/contacts/" : "/contacts/"}>{uk ? 'Довгострокова оптова співпраця' : 'Long-term wholesale partnerships'}</a></p></div></div></footer>
+<footer><div class="wrap footer"><div><a class="brand" href={home}><img src="/mark.svg" alt="" width="36" height="36" />FOREST UKRAINE</a><p>{uk ? 'Виробник соснової кори · Дубровиця, Рівненська область, Україна' : 'Pine bark producer · Dubrovytsia, Rivne Oblast, Ukraine'}</p></div><div>{nav.map(link=><a href={link.href}>{link.label}</a>)}</div><div><p>{uk ? 'Великі оптові поставки' : 'Export wholesale'}</p><p>{uk ? 'Експорт: Молдова та Словаччина' : 'Current markets: Moldova and Slovakia'}</p><p><a href={uk ? "/uk/contacts/" : "/contacts/"}>{uk ? 'Довгострокова оптова співпраця' : 'Long-term wholesale partnerships'}</a></p><p class="footer-languages" aria-label={uk ? 'Мови сайту' : 'Website languages'}><a href={enPath} hreflang="en" lang="en">English</a> · <a href={ukPath} hreflang="uk-UA" lang="uk">Українська</a></p></div></div></footer>
 <style>
   .language-switch { flex:0 0 auto; min-width:0; }
   .language-switch select { padding:6px 26px 6px 10px; width:auto; min-height:42px; max-width:150px; font-size:.85rem; font-weight:700; background:var(--paper); border:1px solid var(--line); border-radius:4px; }

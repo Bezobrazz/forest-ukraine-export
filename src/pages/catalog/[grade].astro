@@ -8,8 +8,8 @@ export function getStaticPaths() {
   return products.map((p) => ({ params: { grade: p.id }, props: { p } }));
 }
 const { p } = Astro.props;
-const title = p.name + ' pine bark · ' + p.size;
-const description = p.description + ' Standard export bag: 50 litres. Collection from Dubrovytsia, Rivne Oblast, Ukraine.';
+const title = p.name + ' pine bark wholesale · ' + p.size;
+const description = p.description + ' 50 L bags, wholesale from 2,000 bags per order. Export price in EUR; transport excluded.';
 const calculator = '/calculator/?grade=' + p.id + '#load-builder';
 const otherGrades = products.filter(grade => grade.id !== p.id);
 const gallery = galleries[p.id];

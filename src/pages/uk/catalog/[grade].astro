@@ -8,8 +8,8 @@ export function getStaticPaths() {
   return products.map((p) => ({ params: { grade: p.id }, props: { p } }));
 }
 const { p } = Astro.props;
-const title = p.name + ' соснової кори · ' + p.size;
-const description = p.description + ' Стандартний мішок 50 л. Відвантаження з Дубровиці, Рівненська область.';
+const title = p.name + ' соснової кори оптом · ' + p.size;
+const description = p.description + ' Мішки 50 л, замовлення від 2 000 мішків. Ціна для внутрішнього ринку в гривнях; без доставки.';
 const calculator = '/uk/calculator/?grade=' + p.id + '#load-builder';
 const otherGrades = products.filter(grade => grade.id !== p.id);
 const gallery = galleries[p.id];
